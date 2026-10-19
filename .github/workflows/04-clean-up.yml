@@ -1,0 +1,29 @@
+name: 04 - Clean up Azure resources
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  clean-up:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Sign in to Azure
+        uses: azure/login@v2
+        with:
+          creds: |
+            {
+              "clientId": "${{ vars.AZ_CLIENT_ID }}",
+              "clientSecret": "${{ secrets.AZ_CLIENT_SECRET }}",
+              "subscriptionId": "${{ vars.AZ_SUBSCRIPTION_ID }}",
+              "tenantId": "${{ vars.AZ_TENANT_ID }}"
+            }
+
+      - name: Delete this lab's App Service and plan
+        uses: azure/cli@v2
+        with:
+          inlineScript: |
+            az webapp delete --resource-group "${{ vars.AZ_NU_ID }}" --name "ghcicdtest${{ vars.AZ_NU_ID }}"
+            az appservice plan delete --yes --resource-group "${{ vars.AZ_NU_ID }}" --name "${{ vars.AZ_NU_ID }}-plan"

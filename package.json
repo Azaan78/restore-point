@@ -1,0 +1,15 @@
+{
+  "name": "github-actions-azure-appservice-lab",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A minimal Node.js application for learning CI/CD with GitHub Actions and Azure App Service.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT"
+}

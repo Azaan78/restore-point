@@ -1,0 +1,44 @@
+name: 02 - Provision Azure App Service
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  IMAGE_TAG: latest
+
+jobs:
+  provision:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Sign in to Azure
+        uses: azure/login@v2
+        with:
+          creds: |
+            {
+              "clientId": "${{ vars.AZ_CLIENT_ID }}",
+              "clientSecret": "${{ secrets.AZ_CLIENT_SECRET }}",
+              "subscriptionId": "${{ vars.AZ_SUBSCRIPTION_ID }}",
+              "tenantId": "${{ vars.AZ_TENANT_ID }}"
+            }
+
+      - name: Derive lowercase image name
+        id: image
+        shell: bash
+        run: echo "name=ghcr.io/${GITHUB_REPOSITORY,,}:${IMAGE_TAG}" >> "$GITHUB_OUTPUT"
+
+      - name: Create or update App Service using Bicep
+        uses: azure/arm-deploy@v2
+        with:
+          scope: resourcegroup
+          resourceGroupName: ${{ vars.AZ_NU_ID }}
+          template: ./infra/main.bicep
+          parameters: >-
+            appName=ghcicdtest${{ vars.AZ_NU_ID }}
+            containerImage=${{ steps.image.outputs.name }}
+          failOnStdErr: false

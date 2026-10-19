@@ -1,0 +1,46 @@
+name: 03 - Deploy published container
+
+on:
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: Image tag to deploy, normally latest or a commit SHA
+        required: true
+        default: latest
+
+permissions:
+  contents: read
+
+env:
+  RESOURCE_GROUP: ${{ vars.AZ_NU_ID }}
+  APP_NAME: ghcicdtest${{ vars.AZ_NU_ID }}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Sign in to Azure
+        uses: azure/login@v2
+        with:
+          creds: |
+            {
+              "clientId": "${{ vars.AZ_CLIENT_ID }}",
+              "clientSecret": "${{ secrets.AZ_CLIENT_SECRET }}",
+              "subscriptionId": "${{ vars.AZ_SUBSCRIPTION_ID }}",
+              "tenantId": "${{ vars.AZ_TENANT_ID }}"
+            }
+
+      - name: Derive lowercase image name
+        id: image
+        shell: bash
+        run: echo "name=ghcr.io/${GITHUB_REPOSITORY,,}:${{ inputs.image_tag }}" >> "$GITHUB_OUTPUT"
+
+      - name: Configure App Service to use the published image
+        uses: azure/cli@v2
+        with:
+          inlineScript: |
+            az webapp config container set --resource-group "$RESOURCE_GROUP" --name "$APP_NAME" --container-image-name "${{ steps.image.outputs.name }}"               --container-registry-url "https://ghcr.io"
+            az webapp restart --resource-group "$RESOURCE_GROUP" --name "$APP_NAME"
+
+      - name: Show application URL
+        run: echo "https://${APP_NAME}.azurewebsites.net"
