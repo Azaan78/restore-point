@@ -5,13 +5,13 @@ pull requests. Branches are kept after merging so the history can be inspected.
 
 ## Branches you want the marker to see
 
-| Branch | Repository URL (if different) | Purpose | Status / PR |
-|---|---|---|---|
-| `main` | - | Stable, deployable code | Active |
-| `docs/git-templates` | - | Add the required `TOOLS.md` and `GIT_WORKFLOW.md` templates | In progress |
+| Branch             | Repository URL (if different) | Purpose                                 | Status / PR |
+| ------------------ | ----------------------------- | --------------------------------------- | ----------- |
+| `main`             | -                             | Stable, deployable code                 | Active      |
+| `ci/lint-and-test` | -                             | Linting, formatting and the CI workflow | In progress |
 
 ## Merged branches
 
-| Branch | Purpose | Pull request |
-|---|---|---|
-| (none yet) | | |
+| Branch               | Purpose                                                     | Pull request                                                                              |
+| -------------------- | ----------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `docs/git-templates` | Add the required `TOOLS.md` and `GIT_WORKFLOW.md` templates | [PR #1](https://github.com/newcastleuniversity-computing/csc3131-actions-c4029726/pull/1) |

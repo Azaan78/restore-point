@@ -1,0 +1,14 @@
+# Keeps indentation, line endings and final newlines consistent in every editor.
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+indent_style = space
+indent_size = 2
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.md]
+# Trailing spaces are meaningful in Markdown line breaks.
+trim_trailing_whitespace = false
