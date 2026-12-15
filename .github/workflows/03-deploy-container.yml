@@ -36,7 +36,7 @@ jobs:
         run: echo "name=ghcr.io/${GITHUB_REPOSITORY,,}:${{ inputs.image_tag }}" >> "$GITHUB_OUTPUT"
 
       - name: Configure App Service to use the published image
-        uses: azure/cli@v2
+        uses: azure/cli@v3
         with:
           inlineScript: |
             az webapp config container set --resource-group "$RESOURCE_GROUP" --name "$APP_NAME" --container-image-name "${{ steps.image.outputs.name }}"               --container-registry-url "https://ghcr.io"

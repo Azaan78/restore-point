@@ -22,7 +22,7 @@ jobs:
             }
 
       - name: Delete this lab's App Service and plan
-        uses: azure/cli@v2
+        uses: azure/cli@v3
         with:
           inlineScript: |
             az webapp delete --resource-group "${{ vars.AZ_NU_ID }}" --name "ghcicdtest${{ vars.AZ_NU_ID }}"
