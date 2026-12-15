@@ -1,0 +1,34 @@
+'use strict';
+
+const { createApp } = require('./src/app');
+const { createMemoryRepo } = require('./src/repo/memory');
+const { createPostgresRepo } = require('./src/repo/postgres');
+
+const port = Number(process.env.PORT) || 8080;
+
+// With DATABASE_URL set we use PostgreSQL. Without it we fall back to the in-memory
+// store so the container still starts on a host with no database (e.g. a free app plan).
+const repo = process.env.DATABASE_URL
+  ? createPostgresRepo(process.env.DATABASE_URL)
+  : createMemoryRepo();
+
+const app = createApp({ repo });
+const server = app.listen(port, () => {
+  console.log(
+    JSON.stringify({
+      level: 'info',
+      message: `listening on ${port}`,
+      db: process.env.DATABASE_URL ? 'postgres' : 'memory',
+    }),
+  );
+});
+
+// Finish in-flight requests before exiting, so a rolling deploy drops nothing.
+function shutdown() {
+  server.close(async () => {
+    await repo.close();
+    process.exit(0);
+  });
+}
+process.on('SIGTERM', shutdown);
+process.on('SIGINT', shutdown);

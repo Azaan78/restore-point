@@ -1,18 +1,13 @@
 {
-  "name": "github-actions-azure-appservice-lab",
+  "name": "restore-point",
   "version": "1.0.0",
   "private": true,
-  "description": "A minimal Node.js application for learning CI/CD with GitHub Actions and Azure App Service.",
-  "main": "server.js",
+  "description": "Restore Point: monorepo root holding shared lint and format tooling. Application code lives in api/, web/ and db/.",
   "scripts": {
-    "start": "node server.js",
-    "test": "node --test",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
-  },
-  "engines": {
-    "node": ">=20"
+    "format:check": "prettier --check .",
+    "test": "npm --prefix api test"
   },
   "license": "MIT",
   "devDependencies": {
@@ -20,5 +15,8 @@
     "eslint": "^10.17.0",
     "globals": "^17.15.0",
     "prettier": "^3.10.3"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }

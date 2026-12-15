@@ -1,0 +1,107 @@
+'use strict';
+
+const express = require('express');
+
+/**
+ * Build the Express application.
+ *
+ * The data layer is injected (`repo`) so the same routes run against
+ * PostgreSQL in production and an in-memory store in unit tests.
+ */
+function createApp({ repo, instanceId = process.env.HOSTNAME || 'local' }) {
+  const app = express();
+  app.disable('x-powered-by');
+  app.use(express.json({ limit: '10kb' }));
+
+  // Tell the caller which replica answered. Used to prove load balancing.
+  app.use((req, res, next) => {
+    res.set('X-Instance-Id', instanceId);
+    next();
+  });
+
+  // Liveness: the process is up.
+  app.get('/health', (req, res) => {
+    res.json({ status: 'ok' });
+  });
+
+  // Readiness: the process can reach its database.
+  app.get('/ready', async (req, res) => {
+    try {
+      await repo.ping();
+      res.json({ status: 'ready' });
+    } catch {
+      res.status(503).json({ status: 'database unavailable' });
+    }
+  });
+
+  app.get('/api/worlds', async (req, res, next) => {
+    try {
+      res.json(await repo.listWorlds());
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  app.get('/api/products', async (req, res, next) => {
+    try {
+      res.json(await repo.listProducts({ world: req.query.world }));
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  app.get('/api/products/:id', async (req, res, next) => {
+    try {
+      const id = Number.parseInt(req.params.id, 10);
+      if (!Number.isInteger(id) || id < 1) {
+        return res.status(400).json({ error: 'id must be a positive integer' });
+      }
+      const product = await repo.getProduct(id);
+      if (!product) return res.status(404).json({ error: 'product not found' });
+      return res.json(product);
+    } catch (err) {
+      return next(err);
+    }
+  });
+
+  app.post('/api/orders', async (req, res, next) => {
+    try {
+      const { items } = req.body || {};
+      if (!Array.isArray(items) || items.length === 0) {
+        return res.status(400).json({ error: 'items must be a non-empty array' });
+      }
+      const valid = items.every(
+        (i) =>
+          Number.isInteger(i.productId) &&
+          i.productId > 0 &&
+          Number.isInteger(i.quantity) &&
+          i.quantity > 0 &&
+          i.quantity <= 10,
+      );
+      if (!valid) {
+        return res
+          .status(400)
+          .json({ error: 'each item needs a productId and a quantity from 1 to 10' });
+      }
+      const order = await repo.createOrder(items);
+      if (!order) return res.status(422).json({ error: 'unknown product in order' });
+      return res.status(201).json(order);
+    } catch (err) {
+      return next(err);
+    }
+  });
+
+  app.use((req, res) => {
+    res.status(404).json({ error: 'not found' });
+  });
+
+  // eslint-disable-next-line no-unused-vars
+  app.use((err, req, res, next) => {
+    console.error(JSON.stringify({ level: 'error', message: err.message }));
+    res.status(500).json({ error: 'internal server error' });
+  });
+
+  return app;
+}
+
+module.exports = { createApp };
