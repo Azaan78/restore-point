@@ -80,3 +80,10 @@ test('unknown routes return a JSON 404', async () => {
   assert.equal(res.status, 404);
   assert.deepEqual(await res.json(), { error: 'not found' });
 });
+
+test('GET /metrics exposes request counters using the route pattern', async () => {
+  await fetch(`${base}/api/products/1`);
+  const text = await (await fetch(`${base}/metrics`)).text();
+  assert.match(text, /http_requests_total\{[^}]*route="\/api\/products\/:id"[^}]*\}/);
+  assert.match(text, /http_request_duration_seconds_bucket/);
+});

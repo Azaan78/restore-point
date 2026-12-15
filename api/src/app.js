@@ -1,6 +1,7 @@
 'use strict';
 
 const express = require('express');
+const { createMetrics } = require('./metrics');
 
 /**
  * Build the Express application.
@@ -13,10 +14,19 @@ function createApp({ repo, instanceId = process.env.HOSTNAME || 'local' }) {
   app.disable('x-powered-by');
   app.use(express.json({ limit: '10kb' }));
 
+  const metrics = createMetrics();
+  app.use(metrics.middleware);
+
   // Tell the caller which replica answered. Used to prove load balancing.
   app.use((req, res, next) => {
     res.set('X-Instance-Id', instanceId);
     next();
+  });
+
+  // Scraped by Prometheus directly from each replica (see monitoring/prometheus.yml).
+  app.get('/metrics', async (req, res) => {
+    res.set('Content-Type', metrics.register.contentType);
+    res.send(await metrics.register.metrics());
   });
 
   // Liveness: the process is up.
@@ -97,7 +107,7 @@ function createApp({ repo, instanceId = process.env.HOSTNAME || 'local' }) {
 
   // eslint-disable-next-line no-unused-vars
   app.use((err, req, res, next) => {
-    console.error(JSON.stringify({ level: 'error', message: err.message }));
+    console.error(JSON.stringify({ level: 'error', message: err.message, path: req.path }));
     res.status(500).json({ error: 'internal server error' });
   });
 
