@@ -1,0 +1,82 @@
+'use strict';
+
+const { test, before, after } = require('node:test');
+const assert = require('node:assert/strict');
+const { createApp } = require('../src/app');
+const { createMemoryRepo } = require('../src/repo/memory');
+
+let server;
+let base;
+
+before(async () => {
+  const app = createApp({ repo: createMemoryRepo(), instanceId: 'test' });
+  await new Promise((resolve) => {
+    server = app.listen(0, resolve);
+  });
+  base = `http://127.0.0.1:${server.address().port}`;
+});
+
+after(() => server.close());
+
+const post = (path, body) =>
+  fetch(base + path, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+
+test('GET /health returns ok and names the instance', async () => {
+  const res = await fetch(`${base}/health`);
+  assert.equal(res.status, 200);
+  assert.deepEqual(await res.json(), { status: 'ok' });
+  assert.equal(res.headers.get('x-instance-id'), 'test');
+});
+
+test('GET /ready returns ready when the data store answers', async () => {
+  const res = await fetch(`${base}/ready`);
+  assert.equal(res.status, 200);
+});
+
+test('GET /api/products lists the catalogue and can filter by world', async () => {
+  const all = await (await fetch(`${base}/api/products`)).json();
+  assert.ok(all.length >= 5);
+  const neon = await (await fetch(`${base}/api/products?world=neon`)).json();
+  assert.ok(neon.length > 0 && neon.length < all.length);
+  const none = await (await fetch(`${base}/api/products?world=nope`)).json();
+  assert.deepEqual(none, []);
+});
+
+test('GET /api/products/:id returns one product, 404 if missing, 400 if invalid', async () => {
+  assert.equal((await fetch(`${base}/api/products/1`)).status, 200);
+  assert.equal((await fetch(`${base}/api/products/9999`)).status, 404);
+  assert.equal((await fetch(`${base}/api/products/abc`)).status, 400);
+});
+
+test('POST /api/orders totals the basket in pence', async () => {
+  const res = await post('/api/orders', {
+    items: [
+      { productId: 1, quantity: 2 },
+      { productId: 4, quantity: 1 },
+    ],
+  });
+  assert.equal(res.status, 201);
+  assert.equal((await res.json()).totalPence, 2400 * 2 + 1800);
+});
+
+test('POST /api/orders rejects bad input', async () => {
+  assert.equal((await post('/api/orders', {})).status, 400);
+  assert.equal(
+    (await post('/api/orders', { items: [{ productId: 1, quantity: 99 }] })).status,
+    400,
+  );
+  assert.equal(
+    (await post('/api/orders', { items: [{ productId: 9999, quantity: 1 }] })).status,
+    422,
+  );
+});
+
+test('unknown routes return a JSON 404', async () => {
+  const res = await fetch(`${base}/nothing-here`);
+  assert.equal(res.status, 404);
+  assert.deepEqual(await res.json(), { error: 'not found' });
+});
