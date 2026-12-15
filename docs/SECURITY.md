@@ -1,16 +1,16 @@
 # Security
 
-| Layer           | Control                                                                                           | Where                              |
-| --------------- | ------------------------------------------------------------------------------------------------- | ---------------------------------- |
-| Dependencies    | Dependabot opens weekly update pull requests for npm, Docker and GitHub Actions                   | `.github/dependabot.yml`           |
-| Source code     | CodeQL static analysis on every pull request and weekly                                           | `.github/workflows/codeql.yml`     |
-| Container image | Trivy fails the build on fixable HIGH or CRITICAL findings                                        | `.github/workflows/image-scan.yml` |
-| Image build     | Multi-stage build, non-root user, npm removed from the runtime image                              | `api/Dockerfile`                   |
-| HTTP            | Helmet security headers, no `X-Powered-By`, JSON body size limit                                  | `api/src/app.js`                   |
-| Abuse           | Per-client rate limit on `/api` (default 300 per minute, `RATE_LIMIT_PER_MINUTE`)                 | `api/src/app.js`                   |
-| Exposure        | `/metrics` returns 404 through nginx; Prometheus reads it on the internal network                 | `nginx/nginx.conf`                 |
-| Secrets         | Passwords come from environment variables; `.env` is git-ignored; `.env.example` has placeholders | `.env.example`, `.gitignore`       |
-| Commits         | Pre-commit hook runs lint and format check (enabled by `npm install`)                             | `.githooks/pre-commit`             |
+| Layer           | Control                                                                                                 | Where                              |
+| --------------- | ------------------------------------------------------------------------------------------------------- | ---------------------------------- |
+| Dependencies    | Dependabot opens weekly update pull requests for npm, Docker and GitHub Actions                         | `.github/dependabot.yml`           |
+| Source code     | `eslint-plugin-security` static checks in the lint job. CodeQL was tried and is blocked, see `TOOLS.md` | `eslint.config.js`                 |
+| Container image | Trivy fails the build on fixable HIGH or CRITICAL findings                                              | `.github/workflows/image-scan.yml` |
+| Image build     | Multi-stage build, non-root user, npm removed from the runtime image                                    | `api/Dockerfile`                   |
+| HTTP            | Helmet security headers, no `X-Powered-By`, JSON body size limit                                        | `api/src/app.js`                   |
+| Abuse           | Per-client rate limit on `/api` (default 300 per minute, `RATE_LIMIT_PER_MINUTE`)                       | `api/src/app.js`                   |
+| Exposure        | `/metrics` returns 404 through nginx; Prometheus reads it on the internal network                       | `nginx/nginx.conf`                 |
+| Secrets         | Passwords come from environment variables; `.env` is git-ignored; `.env.example` has placeholders       | `.env.example`, `.gitignore`       |
+| Commits         | Pre-commit hook runs lint and format check (enabled by `npm install`)                                   | `.githooks/pre-commit`             |
 
 ## A finding that was fixed
 
