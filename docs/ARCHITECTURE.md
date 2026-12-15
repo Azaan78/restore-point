@@ -29,3 +29,16 @@ docker compose up --build
 curl http://localhost:8080/api/products
 curl -i http://localhost:8080/health   # repeat: X-Instance-Id changes between replicas
 ```
+
+## Observability
+
+Each API replica exposes `/metrics` (request count and latency by route pattern, plus Node
+process metrics). Prometheus finds every replica through Docker DNS and scrapes each one
+every 5 seconds. Grafana loads its data source and dashboard from files in `monitoring/`,
+so the dashboard is reviewed and versioned like code.
+
+- Prometheus: http://localhost:9090
+- Grafana: http://localhost:3000 (user `admin`, password from `GRAFANA_PASSWORD`)
+
+`/metrics` is scraped inside the Compose network. It is reachable through nginx on this
+local setup; on a public deployment it should be blocked at the proxy.
