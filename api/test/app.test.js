@@ -87,3 +87,24 @@ test('GET /metrics exposes request counters using the route pattern', async () =
   assert.match(text, /http_requests_total\{[^}]*route="\/api\/products\/:id"[^}]*\}/);
   assert.match(text, /http_request_duration_seconds_bucket/);
 });
+
+test('security headers are set and the framework is not advertised', async () => {
+  const res = await fetch(`${base}/health`);
+  assert.equal(res.headers.get('x-content-type-options'), 'nosniff');
+  assert.equal(res.headers.get('x-powered-by'), null);
+});
+
+test('the API rate limiter returns 429 once the limit is passed', async () => {
+  const limited = createApp({ repo: createMemoryRepo(), rateLimitPerMinute: 3 });
+  const srv = await new Promise((resolve) => {
+    const s = limited.listen(0, () => resolve(s));
+  });
+  try {
+    const url = `http://127.0.0.1:${srv.address().port}/api/products`;
+    const codes = [];
+    for (let i = 0; i < 5; i += 1) codes.push((await fetch(url)).status);
+    assert.deepEqual(codes, [200, 200, 200, 429, 429]);
+  } finally {
+    srv.close();
+  }
+});

@@ -25,6 +25,7 @@ services:
     environment:
       DATABASE_URL: postgres://restore:${POSTGRES_PASSWORD:-restore_dev_only}@db:5432/restorepoint
       PORT: '8080'
+      RATE_LIMIT_PER_MINUTE: ${RATE_LIMIT_PER_MINUTE:-300}
     depends_on:
       db:
         condition: service_healthy
