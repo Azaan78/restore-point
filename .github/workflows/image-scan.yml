@@ -12,7 +12,7 @@ jobs:
   trivy:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Build the API image
         run: docker build --tag restore-point-api:scan ./api
       - name: Scan the image with Trivy
