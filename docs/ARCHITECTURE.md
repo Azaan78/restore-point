@@ -4,14 +4,14 @@ Restore Point is a three-tier application. The application is deliberately small
 repository is about how it is built, tested, shipped and run.
 
 ```
-browser --> nginx (load balancer) --> api x3 (Node/Express) --> PostgreSQL
+browser --> nginx (static web + load balancer) --> api x3 (Node/Express) --> PostgreSQL
 ```
 
-| Tier     | Folder   | Notes                                                                     |
-| -------- | -------- | ------------------------------------------------------------------------- |
-| Entry    | `nginx/` | Round-robin load balancer, re-resolves the `api` service name every 5 s.  |
-| API      | `api/`   | Stateless Express app. Any replica can answer any request.                |
-| Database | `db/`    | `schema.sql` and `seed.sql` run once when the database volume is created. |
+| Tier     | Folder           | Notes                                                                                                                   |
+| -------- | ---------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Entry    | `nginx/`, `web/` | Serves the static page from `web/`; round-robin load balancer for `/api`, re-resolves the `api` service name every 5 s. |
+| API      | `api/`           | Stateless Express app. Any replica can answer any request.                                                              |
+| Database | `db/`            | `schema.sql` and `seed.sql` run once when the database volume is created.                                               |
 
 ## Decisions
 

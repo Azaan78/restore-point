@@ -4,6 +4,8 @@ Each entry is one pull request. Dates are the real dates the work was merged.
 
 ## 15 December 2026
 
+- PR #17: static catalogue page in `web/`, served by nginx next to the API proxy.
+- PR #16: README, deployment notes, decision log and changelog.
 - Deployed the API to Azure App Service with the module's workflows 01 to 03.
 - Merged Dependabot bumps for `actions/checkout` (7) and `actions/setup-node` (7).
 - PR #15: k6 load test and recorded results.

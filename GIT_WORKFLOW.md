@@ -14,7 +14,9 @@ pull requests. Branches are kept after merging so the history can be inspected.
 | `feature/observability`      | -                             | Prometheus metrics and a provisioned Grafana dashboard                         | Merged, [PR #4](https://github.com/newcastleuniversity-computing/csc3131-actions-c4029726/pull/4)   |
 | `feature/security`           | -                             | Dependabot, Trivy image scan, security headers, rate limiting, pre-commit hook | Merged, [PR #5](https://github.com/newcastleuniversity-computing/csc3131-actions-c4029726/pull/5)   |
 | `feature/load-test`          | -                             | k6 load test and recorded results                                              | Merged, [PR #15](https://github.com/newcastleuniversity-computing/csc3131-actions-c4029726/pull/15) |
-| `docs/project-documentation` | -                             | README, changelog, decision log, deployment notes                              | In progress                                                                                         |
+| `docs/project-documentation` | -                             | README, changelog, decision log, deployment notes                              | Merged, [PR #16](https://github.com/newcastleuniversity-computing/csc3131-actions-c4029726/pull/16) |
+| `feature/web-catalogue`      | -                             | Static catalogue page served by nginx                                          | Merged, [PR #17](https://github.com/newcastleuniversity-computing/csc3131-actions-c4029726/pull/17) |
+| `docs/web-tier-notes`        | -                             | Docs for the web tier and PR history                                           | In progress                                                                                         |
 
 ## Merged branches
 
