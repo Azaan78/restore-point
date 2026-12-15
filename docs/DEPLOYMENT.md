@@ -38,3 +38,7 @@ primary. This was not built.
 
 Workflow 04 deletes the app and plan. It should be run when marking is finished so the module's
 subscription is not billed for an idle plan.
+
+## The web page is not on Azure
+
+The Azure container is the API image only, so the hosted site serves the JSON API and no catalogue page. The page in `web/` runs in the Compose stack, where nginx serves it. Putting it on Azure would mean adding the static files to the image or a second app, which was left out to keep to one B1 plan.
