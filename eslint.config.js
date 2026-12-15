@@ -19,4 +19,12 @@ module.exports = [
       eqeqeq: 'error',
     },
   },
+  {
+    // k6 scripts are ES modules that run in k6's own runtime, not in Node.
+    files: ['loadtest/**/*.js'],
+    languageOptions: {
+      sourceType: 'module',
+      globals: { __ENV: 'readonly' },
+    },
+  },
 ];
