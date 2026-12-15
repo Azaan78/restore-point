@@ -16,7 +16,7 @@ pull requests. Branches are kept after merging so the history can be inspected.
 | `feature/load-test`          | -                             | k6 load test and recorded results                                              | Merged, [PR #15](https://github.com/newcastleuniversity-computing/csc3131-actions-c4029726/pull/15) |
 | `docs/project-documentation` | -                             | README, changelog, decision log, deployment notes                              | Merged, [PR #16](https://github.com/newcastleuniversity-computing/csc3131-actions-c4029726/pull/16) |
 | `feature/web-catalogue`      | -                             | Static catalogue page served by nginx                                          | Merged, [PR #17](https://github.com/newcastleuniversity-computing/csc3131-actions-c4029726/pull/17) |
-| `docs/web-tier-notes`        | -                             | Docs for the web tier and PR history                                           | In progress                                                                                         |
+| `docs/web-tier-notes`        | -                             | Docs for the web tier and PR history                                           | Merged, [PR #18](https://github.com/newcastleuniversity-computing/csc3131-actions-c4029726/pull/18) |
 
 ## Merged branches
 
