@@ -3,6 +3,7 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm ci --omit=dev
 COPY server.js ./
+COPY src ./src
 ENV NODE_ENV=production PORT=8080
 EXPOSE 8080
 USER node

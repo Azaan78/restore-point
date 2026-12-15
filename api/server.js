@@ -1,30 +1,34 @@
-const http = require('node:http');
+'use strict';
 
-const port = Number(process.env.PORT || 8080);
+const { createApp } = require('./src/app');
+const { createMemoryRepo } = require('./src/repo/memory');
+const { createPostgresRepo } = require('./src/repo/postgres');
 
-function requestHandler(req, res) {
-  if (req.url === '/health') {
-    res.writeHead(200, { 'Content-Type': 'application/json' });
-    return res.end(JSON.stringify({ status: 'ok' }));
-  }
+const port = Number(process.env.PORT) || 8080;
 
-  res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-  res.end(`<!doctype html>
-<html>
-<head>
-  <title>Hello World</title>
-</head>
-<body>
-  <h1>Hello World</h1>
-  <p>This is a test Node.js app, built into a container, published to GHCR, and deployed with Bicep.</p>
-</body>
-</html>`);
-}
+// With DATABASE_URL set we use PostgreSQL. Without it we fall back to the in-memory
+// store so the container still starts on a host with no database (e.g. a free app plan).
+const repo = process.env.DATABASE_URL
+  ? createPostgresRepo(process.env.DATABASE_URL)
+  : createMemoryRepo();
 
-if (require.main === module) {
-  http.createServer(requestHandler).listen(port, '0.0.0.0', () => {
-    console.log(`Listening on port ${port}`);
+const app = createApp({ repo });
+const server = app.listen(port, () => {
+  console.log(
+    JSON.stringify({
+      level: 'info',
+      message: `listening on ${port}`,
+      db: process.env.DATABASE_URL ? 'postgres' : 'memory',
+    }),
+  );
+});
+
+// Finish in-flight requests before exiting, so a rolling deploy drops nothing.
+function shutdown() {
+  server.close(async () => {
+    await repo.close();
+    process.exit(0);
   });
 }
-
-module.exports = { requestHandler };
+process.on('SIGTERM', shutdown);
+process.on('SIGINT', shutdown);
