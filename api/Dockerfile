@@ -1,12 +1,12 @@
 # Stage 1: install production dependencies with npm.
-FROM node:22-alpine AS deps
+FROM node:26-alpine AS deps
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci --omit=dev
 
 # Stage 2: runtime image. npm and yarn are removed because the app never runs them,
 # which removes the vulnerable packages bundled inside npm from the image.
-FROM node:22-alpine
+FROM node:26-alpine
 RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
     /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /opt/yarn*
 WORKDIR /app
