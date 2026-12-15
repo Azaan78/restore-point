@@ -12,7 +12,10 @@ const repo = process.env.DATABASE_URL
   ? createPostgresRepo(process.env.DATABASE_URL)
   : createMemoryRepo();
 
-const app = createApp({ repo });
+const app = createApp({
+  repo,
+  rateLimitPerMinute: Number(process.env.RATE_LIMIT_PER_MINUTE) || 300,
+});
 const server = app.listen(port, () => {
   console.log(
     JSON.stringify({

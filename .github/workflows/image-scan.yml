@@ -1,0 +1,22 @@
+name: Image scan
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  trivy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the API image
+        run: docker build --tag restore-point-api:scan ./api
+      - name: Scan the image with Trivy
+        # Fails on fixable HIGH or CRITICAL findings. Same command used locally.
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.57.1 \
+            image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 restore-point-api:scan

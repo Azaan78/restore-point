@@ -1,6 +1,8 @@
 'use strict';
 
 const express = require('express');
+const helmet = require('helmet');
+const rateLimit = require('express-rate-limit');
 const { createMetrics } = require('./metrics');
 
 /**
@@ -9,9 +11,15 @@ const { createMetrics } = require('./metrics');
  * The data layer is injected (`repo`) so the same routes run against
  * PostgreSQL in production and an in-memory store in unit tests.
  */
-function createApp({ repo, instanceId = process.env.HOSTNAME || 'local' }) {
+function createApp({
+  repo,
+  instanceId = process.env.HOSTNAME || 'local',
+  rateLimitPerMinute = 300,
+}) {
   const app = express();
   app.disable('x-powered-by');
+  app.set('trust proxy', 1); // one proxy (nginx) in front, so req.ip is the real client
+  app.use(helmet());
   app.use(express.json({ limit: '10kb' }));
 
   const metrics = createMetrics();
@@ -43,6 +51,17 @@ function createApp({ repo, instanceId = process.env.HOSTNAME || 'local' }) {
       res.status(503).json({ status: 'database unavailable' });
     }
   });
+
+  // Slow down abuse of the API. Health, readiness and metrics are not limited.
+  app.use(
+    '/api',
+    rateLimit({
+      windowMs: 60_000,
+      limit: rateLimitPerMinute,
+      standardHeaders: true,
+      legacyHeaders: false,
+    }),
+  );
 
   app.get('/api/worlds', async (req, res, next) => {
     try {
