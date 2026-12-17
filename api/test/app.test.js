@@ -63,6 +63,19 @@ test('POST /api/orders totals the basket in pence', async () => {
   assert.equal((await res.json()).totalPence, 2400 * 2 + 1800);
 });
 
+test('POST /api/orders accepts the same product on two lines', async () => {
+  const res = await post('/api/orders', {
+    items: [
+      { productId: 1, quantity: 1 },
+      { productId: 1, quantity: 2 },
+    ],
+  });
+  assert.equal(res.status, 201);
+  const order = await res.json();
+  assert.deepEqual(order.items, [{ productId: 1, quantity: 3 }]);
+  assert.equal(order.totalPence, 2400 * 3);
+});
+
 test('POST /api/orders rejects bad input', async () => {
   assert.equal((await post('/api/orders', {})).status, 400);
   assert.equal(
