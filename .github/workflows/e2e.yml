@@ -1,0 +1,44 @@
+name: End-to-end
+
+# Starts the whole Docker Compose stack (database, three API replicas, nginx,
+# Prometheus, Grafana) and runs the smoke test against the load balancer.
+# This is the check that the pieces work together, not just on their own.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  compose-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Create the environment file from the example
+        run: cp .env.example .env
+
+      - name: Start the stack
+        run: docker compose up -d --build
+
+      - name: Run the smoke test through nginx
+        run: sh scripts/smoke-test.sh http://localhost:8080 36 write
+
+      - name: Check Prometheus can see the API replicas
+        run: |
+          sleep 20
+          curl -fsS 'http://localhost:9090/api/v1/query?query=count(up%7Bjob%3D%22api%22%7D%3D%3D1)' | tee up.json
+          grep -q '"value":\[[0-9.]*,"3"\]' up.json
+
+      - name: Show container logs if something failed
+        if: failure()
+        run: docker compose ps && docker compose logs --tail=80
+
+      - name: Stop the stack
+        if: always()
+        run: docker compose down -v
