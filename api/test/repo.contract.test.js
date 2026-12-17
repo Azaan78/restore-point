@@ -10,16 +10,29 @@ const { Pool } = require('pg');
 const { createMemoryRepo } = require('../src/repo/memory');
 const { createPostgresRepo } = require('../src/repo/postgres');
 const { worlds, products } = require('../src/seed-data');
+const { StockError, OrderStateError } = require('../src/errors');
 
-const implementations = [['memory', () => createMemoryRepo()]];
-if (process.env.DATABASE_URL) {
-  implementations.push(['postgres', () => createPostgresRepo(process.env.DATABASE_URL)]);
+// PostgreSQL keeps its stock between runs, so it is reset to the seed level first.
+async function resetStock() {
+  const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+  await pool.query('UPDATE products SET stock = 20');
+  await pool.end();
 }
 
-for (const [name, make] of implementations) {
+const implementations = [['memory', () => createMemoryRepo(), async () => {}]];
+if (process.env.DATABASE_URL) {
+  implementations.push([
+    'postgres',
+    () => createPostgresRepo(process.env.DATABASE_URL),
+    resetStock,
+  ]);
+}
+
+for (const [name, make, prepare] of implementations) {
   describe(`data store contract: ${name}`, () => {
     let repo;
-    before(() => {
+    before(async () => {
+      await prepare();
       repo = make();
     });
     after(() => repo.close());
@@ -59,6 +72,7 @@ for (const [name, make] of implementations) {
       ]);
       assert.ok(order.id > 0);
       assert.equal(order.totalPence, a.pricePence * 2 + b.pricePence);
+      assert.equal(order.status, 'placed');
     });
 
     test('merges repeated lines for the same product into one', async () => {
@@ -78,21 +92,68 @@ for (const [name, make] of implementations) {
       ]);
       assert.equal(order, null);
     });
+
+    test('takes stock when an order is placed', async () => {
+      const tote = products[6];
+      const before = (await repo.getProduct(tote.id)).stock;
+      await repo.createOrder([{ productId: tote.id, quantity: 3 }]);
+      assert.equal((await repo.getProduct(tote.id)).stock, before - 3);
+    });
+
+    test('refuses more than is in stock and changes nothing', async () => {
+      const [vest, tote] = [products[5], products[6]];
+      const vestBefore = (await repo.getProduct(vest.id)).stock;
+      const toteBefore = (await repo.getProduct(tote.id)).stock;
+      await assert.rejects(
+        repo.createOrder([
+          { productId: vest.id, quantity: 1 },
+          { productId: tote.id, quantity: 1000 },
+        ]),
+        (err) => err instanceof StockError && err.productId === tote.id,
+      );
+      assert.equal((await repo.getProduct(vest.id)).stock, vestBefore);
+      assert.equal((await repo.getProduct(tote.id)).stock, toteBefore);
+    });
+
+    test('reads an order back, or null when it does not exist', async () => {
+      const placed = await repo.createOrder([{ productId: products[3].id, quantity: 2 }]);
+      assert.deepEqual(await repo.getOrder(placed.id), placed);
+      assert.equal(await repo.getOrder(999999), null);
+    });
+
+    test('cancelling puts the stock back and cannot be done twice', async () => {
+      const top = products[4];
+      const before = (await repo.getProduct(top.id)).stock;
+      const placed = await repo.createOrder([{ productId: top.id, quantity: 2 }]);
+      assert.equal((await repo.getProduct(top.id)).stock, before - 2);
+
+      const cancelled = await repo.cancelOrder(placed.id);
+      assert.equal(cancelled.status, 'cancelled');
+      assert.equal((await repo.getProduct(top.id)).stock, before);
+
+      await assert.rejects(
+        repo.cancelOrder(placed.id),
+        (err) => err instanceof OrderStateError && err.status === 'cancelled',
+      );
+      assert.equal((await repo.getProduct(top.id)).stock, before);
+      assert.equal(await repo.cancelOrder(999999), null);
+    });
   });
 }
 
 if (process.env.DATABASE_URL) {
   describe('PostgreSQL specifics', () => {
     let pool;
-    before(() => {
+    before(async () => {
       pool = new Pool({ connectionString: process.env.DATABASE_URL });
+      await pool.query('UPDATE products SET stock = 20');
     });
     after(() => pool.end());
 
+    const count = async () => (await pool.query('SELECT count(*)::int AS n FROM orders')).rows[0].n;
+
     test('a rejected order leaves nothing behind', async () => {
       const repo = createPostgresRepo(process.env.DATABASE_URL);
-      const count = async () =>
-        (await pool.query('SELECT count(*)::int AS n FROM orders')).rows[0].n;
       const before = await count();
       await repo.createOrder([
         { productId: products[0].id, quantity: 1 },
@@ -100,6 +161,41 @@ if (process.env.DATABASE_URL) {
       ]);
       assert.equal(await count(), before);
       await repo.close();
+    });
+
+    test('an order that runs out of stock leaves no order row behind', async () => {
+      const repo = createPostgresRepo(process.env.DATABASE_URL);
+      const before = await count();
+      await assert.rejects(
+        repo.createOrder([{ productId: products[6].id, quantity: 1000 }]),
+        StockError,
+      );
+      assert.equal(await count(), before);
+      await repo.close();
+    });
+
+    test('customers racing for the last items never oversell', async () => {
+      const repo = createPostgresRepo(process.env.DATABASE_URL);
+      const cap = products[3].id;
+      await pool.query('UPDATE products SET stock = 5 WHERE id = $1', [cap]);
+
+      const results = await Promise.allSettled(
+        Array.from({ length: 12 }, () => repo.createOrder([{ productId: cap, quantity: 1 }])),
+      );
+      const won = results.filter((r) => r.status === 'fulfilled');
+      const lost = results.filter((r) => r.status === 'rejected');
+      assert.equal(won.length, 5);
+      assert.equal(lost.length, 7);
+      assert.ok(lost.every((r) => r.reason instanceof StockError));
+      const { rows } = await pool.query('SELECT stock FROM products WHERE id = $1', [cap]);
+      assert.equal(rows[0].stock, 0);
+
+      await pool.query('UPDATE products SET stock = 20 WHERE id = $1', [cap]);
+      await repo.close();
+    });
+
+    test('the database itself refuses negative stock', async () => {
+      await assert.rejects(pool.query('UPDATE products SET stock = -1 WHERE id = 1'), /check/i);
     });
 
     test('the readiness ping fails when the database cannot be reached', async () => {
