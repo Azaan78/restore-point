@@ -29,6 +29,18 @@ function createMemoryRepo() {
       const p = catalogue.find((x) => x.id === id);
       return p ? { ...p } : null;
     },
+    async setStock(id, stock) {
+      const p = catalogue.find((x) => x.id === id);
+      if (!p) return null;
+      p.stock = stock;
+      return { ...p };
+    },
+    async listOrders({ limit = 20 } = {}) {
+      return orders
+        .slice(-limit)
+        .reverse()
+        .map(({ id, totalPence, status }) => ({ id, totalPence, status }));
+    },
     async getOrder(id) {
       const order = orders.find((o) => o.id === id);
       return order ? copyOrder(order) : null;

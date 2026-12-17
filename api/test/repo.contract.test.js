@@ -138,6 +138,27 @@ for (const [name, make, prepare] of implementations) {
       assert.equal((await repo.getProduct(top.id)).stock, before);
       assert.equal(await repo.cancelOrder(999999), null);
     });
+
+    test('sets stock for a product, or returns null for an unknown one', async () => {
+      const mist = products[4];
+      const updated = await repo.setStock(mist.id, 7);
+      assert.deepEqual(updated, { ...mist, stock: 7 });
+      assert.equal((await repo.getProduct(mist.id)).stock, 7);
+      assert.equal(await repo.setStock(999999, 5), null);
+      await repo.setStock(mist.id, mist.stock);
+    });
+
+    test('lists the newest orders first and respects the limit', async () => {
+      const first = await repo.createOrder([{ productId: products[1].id, quantity: 1 }]);
+      const second = await repo.createOrder([{ productId: products[1].id, quantity: 1 }]);
+      const listed = await repo.listOrders({ limit: 2 });
+      assert.deepEqual(
+        listed.map((o) => o.id),
+        [second.id, first.id],
+      );
+      assert.deepEqual(Object.keys(listed[0]).sort(), ['id', 'status', 'totalPence']);
+      assert.equal((await repo.listOrders({ limit: 1 })).length, 1);
+    });
   });
 }
 
