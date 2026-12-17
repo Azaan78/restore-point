@@ -60,6 +60,26 @@ services:
       - api
     restart: unless-stopped
 
+  # Log storage. Promtail ships the api and nginx container logs here; Grafana reads them.
+  loki:
+    image: grafana/loki:3.3.2
+    command: -config.file=/etc/loki/loki-config.yml
+    volumes:
+      - ./monitoring/loki/loki-config.yml:/etc/loki/loki-config.yml:ro
+      - loki-data:/loki
+    restart: unless-stopped
+
+  # Reads container logs through the Docker socket (read-only mount; see docs/SECURITY.md).
+  promtail:
+    image: grafana/promtail:3.3.2
+    command: -config.file=/etc/promtail/promtail-config.yml
+    volumes:
+      - ./monitoring/promtail/promtail-config.yml:/etc/promtail/promtail-config.yml:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    depends_on:
+      - loki
+    restart: unless-stopped
+
   grafana:
     image: grafana/grafana:11.3.1
     environment:
@@ -72,7 +92,9 @@ services:
       - '3000:3000'
     depends_on:
       - prometheus
+      - loki
     restart: unless-stopped
 
 volumes:
   db-data:
+  loki-data:
