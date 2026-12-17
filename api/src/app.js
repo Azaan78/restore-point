@@ -5,6 +5,7 @@ const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 const { createMetrics } = require('./metrics');
 const { StockError, OrderStateError } = require('./errors');
+const { requireApiKey } = require('./auth');
 
 /**
  * Build the Express application.
@@ -16,6 +17,7 @@ function createApp({
   repo,
   instanceId = process.env.HOSTNAME || 'local',
   rateLimitPerMinute = 300,
+  adminApiKey = process.env.ADMIN_API_KEY,
 }) {
   const app = express();
   app.disable('x-powered-by');
@@ -153,6 +155,37 @@ function createApp({
         return res.status(409).json({ error: err.message, status: err.status });
       }
       return next(err);
+    }
+  });
+
+  // Admin routes: need the ADMIN_API_KEY. Switched off when no key is configured.
+  app.use('/api/admin', requireApiKey(adminApiKey));
+
+  app.patch('/api/admin/products/:id/stock', async (req, res, next) => {
+    try {
+      const id = Number.parseInt(req.params.id, 10);
+      if (!Number.isInteger(id) || id < 1) {
+        return res.status(400).json({ error: 'id must be a positive integer' });
+      }
+      const { stock } = req.body || {};
+      if (!Number.isInteger(stock) || stock < 0 || stock > 100000) {
+        return res.status(400).json({ error: 'stock must be a whole number from 0 to 100000' });
+      }
+      const product = await repo.setStock(id, stock);
+      if (!product) return res.status(404).json({ error: 'product not found' });
+      return res.json(product);
+    } catch (err) {
+      return next(err);
+    }
+  });
+
+  app.get('/api/admin/orders', async (req, res, next) => {
+    try {
+      const asked = Number.parseInt(req.query.limit, 10);
+      const limit = Number.isInteger(asked) ? Math.min(Math.max(asked, 1), 100) : 20;
+      res.json(await repo.listOrders({ limit }));
+    } catch (err) {
+      next(err);
     }
   });
 

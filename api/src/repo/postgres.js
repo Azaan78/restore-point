@@ -49,6 +49,22 @@ function createPostgresRepo(connectionString) {
     },
     getOrder,
 
+    async setStock(id, stock) {
+      const { rows } = await pool.query(
+        `UPDATE products SET stock = $2 WHERE id = $1
+         RETURNING id, world_id AS "worldId", name, price_pence AS "pricePence", stock`,
+        [id, stock],
+      );
+      return rows[0] || null;
+    },
+    async listOrders({ limit = 20 } = {}) {
+      const { rows } = await pool.query(
+        'SELECT id, total_pence AS "totalPence", status FROM orders ORDER BY id DESC LIMIT $1',
+        [limit],
+      );
+      return rows;
+    },
+
     /**
      * Place an order. Stock is taken with a single conditional UPDATE per product, so two
      * customers racing for the last item cannot both get it. Products are visited in id
