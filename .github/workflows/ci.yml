@@ -58,6 +58,24 @@ jobs:
         working-directory: api
         run: npm test
 
+  # Validates the Prometheus config and unit-tests the alert rules with promtool.
+  monitoring:
+    name: Prometheus config and alert rules
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Check the Prometheus config and rule files
+        run: >
+          docker run --rm --entrypoint promtool -v "$PWD/monitoring:/etc/prometheus:ro"
+          prom/prometheus:v2.55.1 check config /etc/prometheus/prometheus.yml
+
+      - name: Unit-test the alert rules
+        run: >
+          docker run --rm --entrypoint promtool -v "$PWD/monitoring:/etc/prometheus:ro"
+          prom/prometheus:v2.55.1 test rules /etc/prometheus/alerts_test.yml
+
   docker-build:
     name: Container image builds
     runs-on: ubuntu-latest
