@@ -32,9 +32,11 @@ export default function () {
       JSON.stringify({ items: [{ productId: id, quantity: 1 }] }),
       {
         headers: { 'Content-Type': 'application/json' },
+        // Products have limited stock, so "sold out" (409) is a correct answer, not a failure.
+        responseCallback: http.expectedStatuses(201, 409),
       },
     );
-    check(order, { 'order 201': (r) => r.status === 201 });
+    check(order, { 'order placed or sold out': (r) => r.status === 201 || r.status === 409 });
   }
   sleep(0.5);
 }
