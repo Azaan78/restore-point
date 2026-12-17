@@ -1,6 +1,7 @@
 'use strict';
 
 const { worlds, products } = require('../seed-data');
+const { mergeLines } = require('../orders');
 
 /** In-memory data store with the same interface as the PostgreSQL one. Used by tests. */
 function createMemoryRepo() {
@@ -19,7 +20,8 @@ function createMemoryRepo() {
       const p = products.find((x) => x.id === id);
       return p ? { ...p } : null;
     },
-    async createOrder(items) {
+    async createOrder(rawItems) {
+      const items = mergeLines(rawItems);
       let total = 0;
       for (const item of items) {
         const p = products.find((x) => x.id === item.productId);

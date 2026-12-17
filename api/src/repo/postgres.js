@@ -1,6 +1,7 @@
 'use strict';
 
 const { Pool } = require('pg');
+const { mergeLines } = require('../orders');
 
 /** PostgreSQL data store. Queries are parameterised, never string-built. */
 function createPostgresRepo(connectionString) {
@@ -30,7 +31,8 @@ function createPostgresRepo(connectionString) {
       );
       return rows[0] || null;
     },
-    async createOrder(items) {
+    async createOrder(rawItems) {
+      const items = mergeLines(rawItems);
       const client = await pool.connect();
       try {
         await client.query('BEGIN');
