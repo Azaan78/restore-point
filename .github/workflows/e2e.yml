@@ -1,7 +1,8 @@
 name: End-to-end
 
 # Starts the whole Docker Compose stack (database, three API replicas, nginx,
-# Prometheus, Grafana) and runs the smoke test against the load balancer.
+# Prometheus, Grafana) and runs the smoke test and the stack checks (cache, admin key,
+# overselling, cancelling) against the load balancer.
 # This is the check that the pieces work together, not just on their own.
 
 on:
@@ -28,6 +29,11 @@ jobs:
 
       - name: Run the smoke test through nginx
         run: sh scripts/smoke-test.sh http://localhost:8080 36 write
+
+      - name: Check the cache, the admin key, overselling and cancelling
+        run: |
+          key="$(grep '^ADMIN_API_KEY=' .env | cut -d= -f2-)"
+          sh scripts/stack-checks.sh http://localhost:8080 "$key"
 
       - name: Check Prometheus can see the API replicas
         run: |
