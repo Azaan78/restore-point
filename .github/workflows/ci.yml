@@ -58,6 +58,51 @@ jobs:
         working-directory: api
         run: npm test
 
+  # Runs the same tests against a real PostgreSQL, loaded from db/, and fails if
+  # coverage of src/ drops below the thresholds in api/package.json.
+  integration:
+    name: Integration tests (PostgreSQL) and coverage
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: restore
+          POSTGRES_PASSWORD: ci_only_password
+          POSTGRES_DB: restorepoint
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U restore -d restorepoint"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://restore:ci_only_password@localhost:5432/restorepoint
+      PGPASSWORD: ci_only_password
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: api/package-lock.json
+
+      - name: Install dependencies
+        working-directory: api
+        run: npm ci
+
+      - name: Apply database migrations
+        working-directory: api
+        run: node migrate.js
+
+      - name: Run tests with a coverage gate
+        working-directory: api
+        run: npm run test:coverage
+
   # Validates the Prometheus config and unit-tests the alert rules with promtool.
   monitoring:
     name: Prometheus config and alert rules
@@ -79,7 +124,7 @@ jobs:
   docker-build:
     name: Container image builds
     runs-on: ubuntu-latest
-    needs: [lint, test]
+    needs: [lint, test, integration]
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
