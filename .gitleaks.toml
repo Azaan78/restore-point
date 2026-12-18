@@ -1,0 +1,12 @@
+# gitleaks configuration. The default rules stay on; this only adds an allowlist.
+title = "Restore Point gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Deliberately fake values used by tests"
+paths = [
+  # Sends a made-up X-API-Key header to prove the admin routes refuse a wrong key.
+  '''scripts/stack-checks\.sh''',
+]
