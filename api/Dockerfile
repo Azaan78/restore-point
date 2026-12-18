@@ -11,7 +11,7 @@ RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack 
     /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /opt/yarn*
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
-COPY package*.json server.js ./
+COPY package*.json server.js migrate.js ./
 COPY src ./src
 ENV NODE_ENV=production PORT=8080
 EXPOSE 8080

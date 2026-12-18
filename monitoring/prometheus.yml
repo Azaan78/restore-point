@@ -1,6 +1,10 @@
 global:
   scrape_interval: 5s
 
+# Alert rules live next to this file; see alerts.yml.
+rule_files:
+  - /etc/prometheus/alerts.yml
+
 scrape_configs:
   # Docker's DNS returns one address per api replica, so each replica is scraped separately.
   - job_name: api

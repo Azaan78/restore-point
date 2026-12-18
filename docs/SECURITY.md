@@ -1,16 +1,17 @@
 # Security
 
-| Layer           | Control                                                                                                 | Where                              |
-| --------------- | ------------------------------------------------------------------------------------------------------- | ---------------------------------- |
-| Dependencies    | Dependabot opens weekly update pull requests for npm, Docker and GitHub Actions                         | `.github/dependabot.yml`           |
-| Source code     | `eslint-plugin-security` static checks in the lint job. CodeQL was tried and is blocked, see `TOOLS.md` | `eslint.config.js`                 |
-| Container image | Trivy fails the build on fixable HIGH or CRITICAL findings                                              | `.github/workflows/image-scan.yml` |
-| Image build     | Multi-stage build, non-root user, npm removed from the runtime image                                    | `api/Dockerfile`                   |
-| HTTP            | Helmet security headers, no `X-Powered-By`, JSON body size limit                                        | `api/src/app.js`                   |
-| Abuse           | Per-client rate limit on `/api` (default 300 per minute, `RATE_LIMIT_PER_MINUTE`)                       | `api/src/app.js`                   |
-| Exposure        | `/metrics` returns 404 through nginx; Prometheus reads it on the internal network                       | `nginx/nginx.conf`                 |
-| Secrets         | Passwords come from environment variables; `.env` is git-ignored; `.env.example` has placeholders       | `.env.example`, `.gitignore`       |
-| Commits         | Pre-commit hook runs lint and format check (enabled by `npm install`)                                   | `.githooks/pre-commit`             |
+| Layer           | Control                                                                                                       | Where                              |
+| --------------- | ------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
+| Dependencies    | Dependabot opens weekly update pull requests for npm, Docker and GitHub Actions                               | `.github/dependabot.yml`           |
+| Source code     | `eslint-plugin-security` static checks in the lint job. CodeQL was tried and is blocked, see `TOOLS.md`       | `eslint.config.js`                 |
+| Container image | Trivy fails the build on fixable HIGH or CRITICAL findings                                                    | `.github/workflows/image-scan.yml` |
+| Image build     | Multi-stage build, non-root user, npm removed from the runtime image                                          | `api/Dockerfile`                   |
+| HTTP            | Helmet security headers, no `X-Powered-By`, JSON body size limit                                              | `api/src/app.js`                   |
+| Abuse           | Per-client rate limit on `/api` (default 300 per minute, `RATE_LIMIT_PER_MINUTE`)                             | `api/src/app.js`                   |
+| Exposure        | `/metrics` returns 404 through nginx; Prometheus reads it on the internal network                             | `nginx/nginx.conf`                 |
+| Secrets         | Passwords come from environment variables; `.env` is git-ignored; `.env.example` has placeholders             | `.env.example`, `.gitignore`       |
+| Commits         | Pre-commit hook runs lint and format check (enabled by `npm install`)                                         | `.githooks/pre-commit`             |
+| Admin API       | Needs `X-API-Key`. The key is compared by SHA-256 digest with `timingSafeEqual`. Off (503) when no key is set | `api/src/auth.js`                  |
 
 ## A finding that was fixed
 
@@ -24,3 +25,5 @@ runtime stage that has npm removed. The second scan reported 0 HIGH and 0 CRITIC
 
 - The Compose passwords are development defaults. A real deployment must set its own.
 - The in-memory fallback store has no persistence and is for tests and the free host only.
+- Promtail reads container logs through the Docker socket, which is mounted read-only. A read-only mount does not make the Docker API read-only: anything that can reach the socket can still ask the daemon to do things. Promtail is the only service with it, it only talks to Loki, and a relabel rule keeps just the `api` and `nginx` logs. This is acceptable for a local demo. A real deployment should ship logs from files or a logging driver instead, so no service needs the socket.
+- The admin API uses one shared key. It cannot be scoped or rotated per person.
