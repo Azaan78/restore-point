@@ -1,0 +1,76 @@
+# Unit tests for alerts.yml. Run with:
+#   docker run --rm --entrypoint promtool -v "$PWD/monitoring:/etc/prometheus:ro" \
+#     prom/prometheus:v2.55.1 test rules /etc/prometheus/alerts_test.yml
+rule_files:
+  - alerts.yml
+
+evaluation_interval: 1m
+
+tests:
+  - name: a replica that stops answering raises ApiInstanceDown after a minute
+    interval: 1m
+    input_series:
+      - series: 'up{job="api", instance="10.0.0.1:8080"}'
+        values: '1 1 0 0 0 0 0 0'
+      - series: 'up{job="api", instance="10.0.0.2:8080"}'
+        values: '1 1 1 1 1 1 1 1'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: ApiInstanceDown
+        exp_alerts: []
+      - eval_time: 5m
+        alertname: ApiInstanceDown
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              job: api
+              instance: '10.0.0.1:8080'
+            exp_annotations:
+              summary: 'API replica 10.0.0.1:8080 is down'
+              description: 'Prometheus has not been able to scrape 10.0.0.1:8080 for one minute.'
+
+  - name: one healthy replica out of two raises ApiReplicasBelowTwo
+    interval: 1m
+    input_series:
+      - series: 'up{job="api", instance="10.0.0.1:8080"}'
+        values: '0 0 0 0 0 0'
+      - series: 'up{job="api", instance="10.0.0.2:8080"}'
+        values: '1 1 1 1 1 1'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: ApiReplicasBelowTwo
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+            exp_annotations:
+              summary: 'Fewer than two healthy API replicas'
+              description: 'Load balancing needs at least two replicas; 1 are up.'
+
+  - name: sixteen percent server errors raise ApiHighErrorRate
+    interval: 1m
+    input_series:
+      - series: 'http_requests_total{job="api", instance="a", route="/api/products", status="200"}'
+        values: '0+100x15'
+      - series: 'http_requests_total{job="api", instance="a", route="/api/products", status="500"}'
+        values: '0+20x15'
+    alert_rule_test:
+      - eval_time: 14m
+        alertname: ApiHighErrorRate
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+            exp_annotations:
+              summary: 'More than 5% of API requests are failing'
+              description: '16.67% of requests returned a 5xx status over the last five minutes.'
+
+  - name: healthy traffic raises no error alert
+    interval: 1m
+    input_series:
+      - series: 'http_requests_total{job="api", instance="a", route="/api/products", status="200"}'
+        values: '0+100x15'
+      - series: 'http_requests_total{job="api", instance="a", route="/api/products", status="500"}'
+        values: '0+1x15'
+    alert_rule_test:
+      - eval_time: 14m
+        alertname: ApiHighErrorRate
+        exp_alerts: []
