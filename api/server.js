@@ -1,6 +1,7 @@
 'use strict';
 
 const { createApp } = require('./src/app');
+const { createLogger } = require('./src/logger');
 const { createMemoryRepo } = require('./src/repo/memory');
 const { createPostgresRepo } = require('./src/repo/postgres');
 
@@ -12,18 +13,14 @@ const repo = process.env.DATABASE_URL
   ? createPostgresRepo(process.env.DATABASE_URL)
   : createMemoryRepo();
 
+const logger = createLogger();
 const app = createApp({
   repo,
+  logger,
   rateLimitPerMinute: Number(process.env.RATE_LIMIT_PER_MINUTE) || 300,
 });
 const server = app.listen(port, () => {
-  console.log(
-    JSON.stringify({
-      level: 'info',
-      message: `listening on ${port}`,
-      db: process.env.DATABASE_URL ? 'postgres' : 'memory',
-    }),
-  );
+  logger.info(`listening on ${port}`, { db: process.env.DATABASE_URL ? 'postgres' : 'memory' });
 });
 
 // Finish in-flight requests before exiting, so a rolling deploy drops nothing.

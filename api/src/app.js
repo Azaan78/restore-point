@@ -4,6 +4,7 @@ const express = require('express');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 const { createMetrics } = require('./metrics');
+const { createLogger, requestLogger } = require('./logger');
 const { StockError, OrderStateError } = require('./errors');
 const { requireApiKey } = require('./auth');
 
@@ -17,11 +18,13 @@ function createApp({
   repo,
   instanceId = process.env.HOSTNAME || 'local',
   rateLimitPerMinute = 300,
+  logger = createLogger(),
   adminApiKey = process.env.ADMIN_API_KEY,
 }) {
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', 1); // one proxy (nginx) in front, so req.ip is the real client
+  app.use(requestLogger(logger)); // first, so even requests rejected by later middleware are logged
   app.use(helmet());
   app.use(express.json({ limit: '10kb' }));
 
@@ -195,7 +198,7 @@ function createApp({
 
   // eslint-disable-next-line no-unused-vars
   app.use((err, req, res, next) => {
-    console.error(JSON.stringify({ level: 'error', message: err.message, path: req.path }));
+    logger.error('unhandled error', { requestId: req.id, error: err.message, path: req.path });
     res.status(500).json({ error: 'internal server error' });
   });
 

@@ -3,13 +3,16 @@
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const { createApp } = require('../src/app');
+const { createLogger } = require('../src/logger');
 const { createMemoryRepo } = require('../src/repo/memory');
+
+const silent = createLogger(() => {}); // keep the test output free of request log lines
 
 let server;
 let base;
 
 before(async () => {
-  const app = createApp({ repo: createMemoryRepo(), instanceId: 'test' });
+  const app = createApp({ repo: createMemoryRepo(), instanceId: 'test', logger: silent });
   await new Promise((resolve) => {
     server = app.listen(0, resolve);
   });
@@ -108,7 +111,7 @@ test('security headers are set and the framework is not advertised', async () =>
 });
 
 test('the API rate limiter returns 429 once the limit is passed', async () => {
-  const limited = createApp({ repo: createMemoryRepo(), rateLimitPerMinute: 3 });
+  const limited = createApp({ repo: createMemoryRepo(), rateLimitPerMinute: 3, logger: silent });
   const srv = await new Promise((resolve) => {
     const s = limited.listen(0, () => resolve(s));
   });
