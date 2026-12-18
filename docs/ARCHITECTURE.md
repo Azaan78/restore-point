@@ -11,7 +11,7 @@ browser --> nginx (static web + load balancer) --> api x3 (Node/Express) --> Pos
 | -------- | ---------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | Entry    | `nginx/`, `web/` | Serves the static page from `web/`; round-robin load balancer for `/api`, re-resolves the `api` service name every 5 s. |
 | API      | `api/`           | Stateless Express app. Any replica can answer any request.                                                              |
-| Database | `db/`            | `schema.sql` and `seed.sql` run once when the database volume is created.                                               |
+| Database | `db/`            | Numbered SQL files in `db/migrations/`, applied by `api/migrate.js`.                                                    |
 
 ## Decisions
 

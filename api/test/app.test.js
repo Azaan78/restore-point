@@ -3,13 +3,16 @@
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const { createApp } = require('../src/app');
+const { createLogger } = require('../src/logger');
 const { createMemoryRepo } = require('../src/repo/memory');
+
+const silent = createLogger(() => {}); // keep the test output free of request log lines
 
 let server;
 let base;
 
 before(async () => {
-  const app = createApp({ repo: createMemoryRepo(), instanceId: 'test' });
+  const app = createApp({ repo: createMemoryRepo(), instanceId: 'test', logger: silent });
   await new Promise((resolve) => {
     server = app.listen(0, resolve);
   });
@@ -63,6 +66,19 @@ test('POST /api/orders totals the basket in pence', async () => {
   assert.equal((await res.json()).totalPence, 2400 * 2 + 1800);
 });
 
+test('POST /api/orders accepts the same product on two lines', async () => {
+  const res = await post('/api/orders', {
+    items: [
+      { productId: 1, quantity: 1 },
+      { productId: 1, quantity: 2 },
+    ],
+  });
+  assert.equal(res.status, 201);
+  const order = await res.json();
+  assert.deepEqual(order.items, [{ productId: 1, quantity: 3 }]);
+  assert.equal(order.totalPence, 2400 * 3);
+});
+
 test('POST /api/orders rejects bad input', async () => {
   assert.equal((await post('/api/orders', {})).status, 400);
   assert.equal(
@@ -95,7 +111,7 @@ test('security headers are set and the framework is not advertised', async () =>
 });
 
 test('the API rate limiter returns 429 once the limit is passed', async () => {
-  const limited = createApp({ repo: createMemoryRepo(), rateLimitPerMinute: 3 });
+  const limited = createApp({ repo: createMemoryRepo(), rateLimitPerMinute: 3, logger: silent });
   const srv = await new Promise((resolve) => {
     const s = limited.listen(0, () => resolve(s));
   });
