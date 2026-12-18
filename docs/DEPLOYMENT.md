@@ -12,18 +12,41 @@ module's workflows were used, in order:
    subscription.
 3. **03 Deploy published container.** Points the web app at the published image and restarts it.
 
+4. **05 Deploy on merge.** Runs on a push to main when code that ships has changed. It calls 01 to build and publish the image tagged with the commit SHA, calls 03 to deploy that tag, then runs scripts/smoke-test.sh against the live site. One deployment runs at a time (concurrency group deploy-production), so a second merge waits for the first.
+
 Checked on 15 December 2026: `/health`, `/ready` and `/api/products` return 200, and the
 security headers are present.
 
 Address: https://ghcicdtestc4029726.azurewebsites.net
 
+The first run of workflow 05 (18 December 2026, after pull request #45) built, deployed and smoke tested successfully, and the live `/api/products` then returned the new `stock` field.
+
 ## What is not deployed
 
 Azure has no PostgreSQL here. Without `DATABASE_URL` the API falls back to its in-memory store
 (`api/src/repo/memory.js`), so the hosted catalogue is read-only seed data and orders are not
-persisted. The database tier, load balancing, monitoring and the load test were run and verified
+persisted. The admin routes are off there too, because no `ADMIN_API_KEY` is set on the web app, so they answer 503. The database tier, load balancing, monitoring and the load test were run and verified
 locally with Docker Compose. A managed PostgreSQL service was not added because every Azure option
 needs paid resources and a free external one needs a new account.
+
+## Rolling back and recovering
+
+Image tags are commit SHAs, so every merged commit can be redeployed.
+
+| Situation                                      | What to do                                                                                                                                                     |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A merge broke the live site                    | Run workflow 03 by hand with the `image_tag` of the last good commit (find it in the Actions tab or the package page). Then revert the bad PR.                 |
+| Workflow 05 failed before the smoke test       | Read the failed step in the run. Re-run the failed jobs. Nothing is half-deployed because the deploy step only repoints the app at an image.                   |
+| Workflow 05 deployed but the smoke test failed | Treat as a bad merge: roll back as in the first row, then fix forward in a new pull request.                                                                   |
+| Azure site is down but the code is fine        | Check `/health` in a browser, then re-run workflow 03 with the current tag, which restarts the app.                                                            |
+| Local stack is in a bad state                  | `docker compose down -v` removes the containers and the database volume. `docker compose up -d --build` rebuilds and re-runs every migration.                  |
+| A migration failed halfway                     | Each migration runs in one transaction, so nothing is applied for that file. Fix the file only if it has not run anywhere else, otherwise add a new migration. |
+
+The rollback path has not been rehearsed against the live site. Rolling back changes only the image the app runs. It does not
+undo database changes, which matters locally but not on Azure, where the data is in memory and is reset on every restart.
+
+App Service B1 has no deployment slots (they start at the Standard tier), so there is no staging slot to swap. The smoke
+test after deploy is the safety check instead.
 
 ## Multi-region note
 

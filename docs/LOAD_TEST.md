@@ -32,6 +32,22 @@ The test fails unless fewer than 1% of requests fail and the 95th percentile lat
 | Latency maximum         | 176.6 ms         |
 | Peak virtual users      | 99               |
 
+## Second run (17 December 2026, same laptop and load shape)
+
+Run after stock, migrations and the nginx catalogue cache were added.
+
+| Measure                 | Result          |
+| ----------------------- | --------------- |
+| Requests                | 11,714          |
+| Throughput              | about 194 req/s |
+| Failed requests         | 0               |
+| Checks passed           | 100%            |
+| Latency average         | 3.64 ms         |
+| Latency 95th percentile | 8.44 ms         |
+| Latency maximum         | 135 ms          |
+
+The p95 fell from 20.6 ms to 8.44 ms, but stock, migrations and the cache all changed between the two runs and the cache was not run on its own, so the improvement cannot be credited to the cache alone. Orders can now answer 409 when a product sells out, so the script counts 201 and 409 as expected answers.
+
 ## What this does and does not show
 
 - It shows the stack handles 100 concurrent users with large headroom against the pass marks,

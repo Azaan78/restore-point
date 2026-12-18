@@ -8,7 +8,7 @@ This page is for a teammate picking the project up. Read it with
 
 1. Clone the repo and install: `npm install` (this also enables the
    pre-commit hook) and `npm ci --prefix api`.
-2. Copy `.env.example` to `.env` and change the two passwords.
+2. Copy `.env.example` to `.env` and change the two passwords and the admin key.
 3. Start everything: `docker compose up -d --build`.
 4. Open the shop at http://localhost:8080, Grafana at http://localhost:3000
    and Prometheus at http://localhost:9090.
@@ -24,7 +24,7 @@ before each commit.
 | ------------- | ---------------------------------------------------- |
 | `api/`        | Express API, tests, Dockerfile                       |
 | `web/`        | Static front end served by nginx                     |
-| `db/`         | PostgreSQL schema and seed data                      |
+| `db/`         | Numbered SQL migrations                              |
 | `nginx/`      | Load balancer and reverse proxy config               |
 | `monitoring/` | Prometheus rules, Loki, Promtail, Grafana dashboards |
 | `infra/`      | Bicep template for the Azure App Service             |
@@ -42,7 +42,10 @@ before each commit.
   image scan and the end-to-end Compose test.
 - Merge with a merge commit and keep the branch (course rule: branches are
   never deleted). Details are in [GIT_WORKFLOW.md](GIT_WORKFLOW.md).
-- Record choices that someone might question in [DECISIONS.md](DECISIONS.md).
+- Database changes are a new file in `db/migrations/` (the next number). Never edit a
+  migration that has already been applied, because the runner will not run it again.
+  Add a test if the change affects orders or stock.
+- Record choices that someone might question in [docs/DECISIONS.md](docs/DECISIONS.md).
 - Add a line to [CHANGELOG.md](CHANGELOG.md) for anything a user would notice.
 
 ## Deploying
