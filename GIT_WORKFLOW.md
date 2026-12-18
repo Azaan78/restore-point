@@ -30,6 +30,8 @@ pull requests. Branches are kept after merging so the history can be inspected.
 | `ci/security-scans`              | -                             | npm audit and gitleaks (issue #30)                                             | Merged, [PR #37](https://github.com/newcastleuniversity-computing/csc3131-actions-c4029726/pull/37) |
 | `docs/finops`                    | -                             | Costs and sustainability notes (issue #31)                                     | Merged, [PR #38](https://github.com/newcastleuniversity-computing/csc3131-actions-c4029726/pull/38) |
 | `docs/handover`                  | -                             | Contributing guide, templates, CODEOWNERS (issue #32)                          | Merged, [PR #39](https://github.com/newcastleuniversity-computing/csc3131-actions-c4029726/pull/39) |
+| `docs/final-update`              | -                             | Changelog, decisions, tools and runbook refresh (issue #46)                    | Merged, [PR #47](https://github.com/newcastleuniversity-computing/csc3131-actions-c4029726/pull/47) |
+| `docs/branch-protection`         | -                             | Branch protection ruleset and releases documented (issue #48)                  | [PR #49](https://github.com/newcastleuniversity-computing/csc3131-actions-c4029726/pull/49)         |
 
 ## Merged branches
 
@@ -41,6 +43,18 @@ pull requests. Branches are kept after merging so the history can be inspected.
 | `feature/observability` | Prometheus metrics and a provisioned Grafana dashboard                         | [PR #4](https://github.com/newcastleuniversity-computing/csc3131-actions-c4029726/pull/4)   |
 | `feature/security`      | Dependabot, Trivy image scan, security headers, rate limiting, pre-commit hook | [PR #5](https://github.com/newcastleuniversity-computing/csc3131-actions-c4029726/pull/5)   |
 | `feature/load-test`     | k6 load test and recorded results                                              | [PR #15](https://github.com/newcastleuniversity-computing/csc3131-actions-c4029726/pull/15) |
+
+## Branch protection and releases
+
+`main` is protected by a repository ruleset called "Protect main" (added 18 December 2026):
+
+- changes reach `main` only through a pull request (0 approvals required, because this is a solo project)
+- four CI checks must pass first: "Lint and format check", "Unit tests (Node 22)", "Integration tests (PostgreSQL) and coverage" and "Container image builds"
+- force pushes to `main` and deleting `main` are blocked
+
+Before the ruleset, the same flow was followed by convention. If a CI job is renamed, update the required check in Settings > Rules > Rulesets, or merges will wait for a check that never reports.
+
+Releases are annotated tags with GitHub release notes: `v1.0.0` is the 15 December baseline and `v1.1.0` covers the 17 to 18 December work. See `CHANGELOG.md` for what each contains.
 
 ## Dependabot branches
 
