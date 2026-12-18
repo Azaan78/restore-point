@@ -44,4 +44,4 @@ jobs:
       - name: Scan history for secrets
         run: |
           docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.21.2 \
-            detect --source /repo --redact --no-banner
+            detect --source /repo --redact --verbose --no-banner
