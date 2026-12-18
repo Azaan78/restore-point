@@ -1,0 +1,54 @@
+name: 05 - Deploy on merge
+
+# Every merge to main is built, published, deployed to Azure and smoke tested.
+# It chains workflows 01 and 03 (they stay runnable by hand too).
+# Workflow 02 (provisioning) is not chained: the App Service already exists
+# and Bicep only needs re-running when infra/ changes.
+#
+# Rollback: run workflow 03 by hand with the previous good commit SHA as image_tag.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'api/**'
+      - 'infra/**'
+      - '.github/workflows/0[1-5]-*.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  build:
+    uses: ./.github/workflows/01-build-and-publish.yml
+    secrets: inherit
+
+  deploy:
+    needs: build
+    uses: ./.github/workflows/03-deploy-container.yml
+    with:
+      image_tag: ${{ github.sha }}
+    secrets: inherit
+
+  smoke-test:
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Smoke test the live site
+        env:
+          APP_URL: https://ghcicdtest${{ vars.AZ_NU_ID }}.azurewebsites.net
+        run: sh scripts/smoke-test.sh "$APP_URL" 40
+
+      - name: Say how to roll back if it failed
+        if: failure()
+        run: |
+          echo "::error::Smoke test failed. Roll back by running workflow 03 with the previous good commit SHA as image_tag."

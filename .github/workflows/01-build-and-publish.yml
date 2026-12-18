@@ -2,6 +2,7 @@ name: 01 - Build and publish container
 
 on:
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read

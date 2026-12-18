@@ -7,6 +7,12 @@ on:
         description: Image tag to deploy, normally latest or a commit SHA
         required: true
         default: latest
+  workflow_call:
+    inputs:
+      image_tag:
+        description: Image tag to deploy, normally latest or a commit SHA
+        required: true
+        type: string
 
 permissions:
   contents: read
