@@ -10,9 +10,6 @@ services:
       POSTGRES_DB: restorepoint
     volumes:
       - db-data:/var/lib/postgresql/data
-      # Files here run once, in name order, the first time the volume is created.
-      - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
-      - ./db/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
     healthcheck:
       test: ['CMD-SHELL', 'pg_isready -U restore -d restorepoint']
       interval: 5s
@@ -20,15 +17,34 @@ services:
       retries: 10
     restart: unless-stopped
 
+  # Runs the SQL files in db/migrations that the database has not seen yet, then exits.
+  # The API replicas wait for it, so they never start against an old schema.
+  migrate:
+    build: ./api
+    command: ['node', 'migrate.js']
+    environment:
+      DATABASE_URL: postgres://restore:${POSTGRES_PASSWORD:-restore_dev_only}@db:5432/restorepoint
+      MIGRATIONS_DIR: /migrations
+    volumes:
+      - ./db/migrations:/migrations:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: 'no'
+
   api:
     build: ./api
     environment:
       DATABASE_URL: postgres://restore:${POSTGRES_PASSWORD:-restore_dev_only}@db:5432/restorepoint
       PORT: '8080'
       RATE_LIMIT_PER_MINUTE: ${RATE_LIMIT_PER_MINUTE:-300}
+      # Leave empty to switch the admin API off.
+      ADMIN_API_KEY: ${ADMIN_API_KEY:-}
     depends_on:
       db:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     healthcheck:
       test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1:8080/ready']
       interval: 10s
