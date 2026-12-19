@@ -31,7 +31,9 @@ pull requests. Branches are kept after merging so the history can be inspected.
 | `docs/finops`                    | -                             | Costs and sustainability notes (issue #31)                                     | Merged, [PR #38](https://github.com/newcastleuniversity-computing/csc3131-actions-c4029726/pull/38) |
 | `docs/handover`                  | -                             | Contributing guide, templates, CODEOWNERS (issue #32)                          | Merged, [PR #39](https://github.com/newcastleuniversity-computing/csc3131-actions-c4029726/pull/39) |
 | `docs/final-update`              | -                             | Changelog, decisions, tools and runbook refresh (issue #46)                    | Merged, [PR #47](https://github.com/newcastleuniversity-computing/csc3131-actions-c4029726/pull/47) |
-| `docs/branch-protection`         | -                             | Branch protection ruleset and releases documented (issue #48)                  | [PR #49](https://github.com/newcastleuniversity-computing/csc3131-actions-c4029726/pull/49)         |
+| `docs/branch-protection`         | -                             | Branch protection ruleset and releases documented (issue #48)                  | Merged, [PR #49](https://github.com/newcastleuniversity-computing/csc3131-actions-c4029726/pull/49) |
+| `fix/alpine-security-patches`    | -                             | Alpine security updates after a Trivy failure (issue #50)                      | Merged, [PR #51](https://github.com/newcastleuniversity-computing/csc3131-actions-c4029726/pull/51) |
+| `docs/rollback-rehearsal`        | -                             | Rollback rehearsal and fresh-clone test recorded (issue #52)                   | [PR #53](https://github.com/newcastleuniversity-computing/csc3131-actions-c4029726/pull/53)         |
 
 ## Merged branches
 

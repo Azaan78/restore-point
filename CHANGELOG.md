@@ -4,6 +4,10 @@ Each entry is one pull request. Dates are the real dates the work was merged.
 
 ## 18 December 2026
 
+- PR #53: rollback rehearsed on the live site (54 seconds each way, about 15 to 45 seconds unreachable during the switch) and a fresh-clone test of the README steps recorded.
+- PR #49: `main` protected by a ruleset (pull request and four CI checks required, no force pushes or deletion); releases v1.0.0 and v1.1.0 documented.
+- PR #51: `apk upgrade` in the runtime image after Trivy found BusyBox CVE-2026-124747 (HIGH) in the Alpine base image.
+- PR #47: documentation brought up to date for PRs #33 to #45, rollback and recovery table.
 - PR #45: end-to-end workflow (whole Compose stack, smoke test, cache, admin key, oversell and cancel checks) and `05-deploy-on-merge.yml`. Its first run deployed to Azure and passed.
 - PR #37: `npm audit` and gitleaks secret scanning, also run weekly. One fake test key allowlisted in `.gitleaks.toml`.
 - PR #39: `CONTRIBUTING.md`, pull request and issue templates, `CODEOWNERS`.
