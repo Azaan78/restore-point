@@ -42,10 +42,10 @@ Image tags are commit SHAs, so every merged commit can be redeployed.
 | Local stack is in a bad state                  | `docker compose down -v` removes the containers and the database volume. `docker compose up -d --build` rebuilds and re-runs every migration.                  |
 | A migration failed halfway                     | Each migration runs in one transaction, so nothing is applied for that file. Fix the file only if it has not run anywhere else, otherwise add a new migration. |
 
-The rollback path has not been rehearsed against the live site. Rolling back changes only the image the app runs. It does not
+Rehearsed on 18 December 2026 against the live site: workflow 03 deployed the image from `47b2c58` (PR #45) in 54 seconds, the job log showed the app pointing at that tag, and `/health` answered 200 from a new container. A second run rolled forward to `2a3cda9` (PR #51), also in 54 seconds. Rolling back changes only the image the app runs. It does not
 undo database changes, which matters locally but not on Azure, where the data is in memory and is reset on every restart.
 
-App Service B1 has no deployment slots (they start at the Standard tier), so there is no staging slot to swap. The smoke
+App Service B1 has no deployment slots (they start at the Standard tier), so there is no staging slot to swap. Every deploy restarts the app: during the rehearsal a poll every 5 seconds saw the site unreachable for roughly 15 to 45 seconds. Standard tier slots would remove that gap at a higher cost. The smoke
 test after deploy is the safety check instead.
 
 ## Multi-region note
