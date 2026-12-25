@@ -55,7 +55,7 @@ the page, as the licence requires.
 `nginx/nginx.conf` serves `/a/` (hash-named files) with a 30-day immutable cache,
 `/audio/` and `/m/` for a week, and `/css/` and `/js/` for five minutes with
 revalidation. Text assets are gzipped. A missing file under any of these paths returns a
-real 404 instead of the page, which `scripts/smoke-test.sh` relies on.
+real 404 instead of the page, which `scripts/web-checks.sh` relies on.
 
 ## Updating the site
 

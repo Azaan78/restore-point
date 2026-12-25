@@ -17,6 +17,7 @@ Live deployment (Azure App Service, West Europe): https://ghcicdtestc4029726.azu
 | Architecture and decisions                     | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), [`docs/DECISIONS.md`](docs/DECISIONS.md) |
 | Deployment, including what is not deployed     | [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md)                                               |
 | Security controls and a finding that was fixed | [`docs/SECURITY.md`](docs/SECURITY.md)                                                   |
+| The web tier, its provenance and credits       | [`docs/WEB.md`](docs/WEB.md)                                                             |
 | Load test method and results                   | [`docs/LOAD_TEST.md`](docs/LOAD_TEST.md)                                                 |
 | Costs, cost-saving choices and clean-up        | [`docs/FINOPS.md`](docs/FINOPS.md)                                                       |
 | Picking the project up as a teammate           | [`CONTRIBUTING.md`](CONTRIBUTING.md)                                                     |
@@ -29,6 +30,7 @@ Live deployment (Azure App Service, West Europe): https://ghcicdtestc4029726.azu
 api/        Node/Express API (tier 2) and its Dockerfile
 db/         Numbered SQL migrations (tier 3)
 nginx/      Load balancer config (entry tier)
+web/        The Y2K storefront, static files served by nginx
 monitoring/ Prometheus config and alert rules, Loki and Promtail, provisioned Grafana
 loadtest/   k6 load test
 scripts/    Smoke test and stack checks used by CI and the deploy workflow
