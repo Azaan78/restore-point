@@ -14,6 +14,7 @@ const { randomBytes } = require('node:crypto');
 const { Pool } = require('pg');
 const { migrate, listMigrations } = require('../src/migrate');
 
+const { products } = require('../src/seed-data');
 const REAL_MIGRATIONS = path.join(__dirname, '..', '..', 'db', 'migrations');
 const skip = process.env.DATABASE_URL ? false : 'DATABASE_URL is not set';
 
@@ -102,7 +103,11 @@ test('the real migrations build the schema and the catalogue', { skip }, async (
   await withSchema(async (url, admin, schema) => {
     const applied = await migrate(url, REAL_MIGRATIONS);
     assert.ok(applied.length >= 2);
-    const { rows } = await admin.query(`SELECT count(*)::int AS n FROM ${schema}.products`);
-    assert.equal(rows[0].n, 7);
+    const { rows } = await admin.query(
+      `SELECT count(*)::int AS n, count(sku)::int AS skus FROM ${schema}.products`,
+    );
+    // The in-memory seed and the migrations must describe the same catalogue.
+    assert.equal(rows[0].n, products.length);
+    assert.equal(rows[0].skus, products.filter((p) => p.sku).length);
   });
 });
