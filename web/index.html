@@ -1,25 +1,237 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-GB">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Restore Point</title>
-    <link rel="stylesheet" href="styles.css" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Restore Point — prototype</title>
+    <meta name="description" content="Restore Point: Y2K clothing, built around five worlds." />
+    <link rel="stylesheet" href="css/site.css" />
   </head>
   <body>
-    <header class="top">
-      <h1 class="logo">Restore Point</h1>
-      <p class="tag">Y2K wardrobe archive</p>
-    </header>
-
-    <nav id="worlds" class="worlds" aria-label="Worlds"></nav>
-
-    <main>
-      <p id="status" class="status" role="status">Loading the archive...</p>
-      <section id="products" class="grid" aria-live="polite"></section>
-    </main>
-
-    <footer class="foot">A DevOps coursework project. Prices are placeholders.</footer>
-    <script src="app.js"></script>
+    <div id="cursor">
+      <svg viewBox="0 0 24 34" width="40" height="57" aria-hidden="true">
+        <defs>
+          <linearGradient id="chr" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#fff" />
+            <stop offset=".16" stop-color="#bccbd8" />
+            <stop offset=".3" stop-color="#46586a" />
+            <stop offset=".44" stop-color="#eef6fb" />
+            <stop offset=".58" stop-color="#8ea2b3" />
+            <stop offset=".78" stop-color="#2d3b47" />
+            <stop offset="1" stop-color="#cfdce6" />
+          </linearGradient>
+        </defs>
+        <path
+          d="M1.6 1.6V27.6L7.6 21.8L12 32L16.2 30.2L11.8 20.2H20.4Z"
+          fill="url(#chr)"
+          stroke="#06090d"
+          stroke-width="1.7"
+          stroke-linejoin="round"
+        />
+        <path
+          d="M3.6 6.6V22.4L7.8 18.4"
+          fill="none"
+          stroke="#fff"
+          stroke-opacity=".85"
+          stroke-width="1.1"
+          stroke-linecap="round"
+        />
+        <path
+          d="M8.6 24.4L12 31"
+          fill="none"
+          stroke="#fff"
+          stroke-opacity=".35"
+          stroke-width=".9"
+        />
+      </svg>
+    </div>
+    <div id="tboot"></div>
+    <button id="snd" class="ui" type="button">Sound: ON</button
+    ><button id="tvtog">TV screen: OFF</button
+    ><img id="xv-skyc" alt="" hidden src="a/5c008a460128.jpg" /><img
+      id="xv-skyf"
+      alt=""
+      hidden
+      src="a/88167beb0dec.jpg"
+    /><img id="xv-room" alt="" hidden src="a/0058dd4126f8.webp" /><img
+      id="xv-occ"
+      alt=""
+      hidden
+      src="a/d16d1d838a65.webp"
+    /><img id="xv-tv" alt="" hidden src="a/8ce992341a77.webp" /><img
+      id="lv-skyc"
+      alt=""
+      hidden
+      src="a/ab5863a4a302.jpg"
+    />
+    <img id="lv-skyf" alt="" hidden src="a/19cb9fa20544.jpg" />
+    <img id="lv-room" alt="" hidden src="a/2a5b7b76fd0b.webp" />
+    <img id="lv-occ" alt="" hidden src="a/7f6e780bfe12.webp" />
+    <img id="gv-skyc" alt="" hidden src="a/02568733f5df.jpg" /><img
+      id="gv-skyf"
+      alt=""
+      hidden
+      src="a/d70badb63216.jpg"
+    /><img id="gv-room" alt="" hidden src="a/5b96b679845e.webp" /><img
+      id="gv-occ"
+      alt=""
+      hidden
+      src="a/1a8f64f3a4f6.webp"
+    /><img id="qv-skyc" alt="" hidden src="a/19d7d86e91a8.jpg" /><img
+      id="qv-skyf"
+      alt=""
+      hidden
+      src="a/9462b676c9ec.webp"
+    />
+    <img id="sv-skyc" alt="" hidden src="a/b85dfdaf2a6e.jpg" /><img
+      id="sv-skyf"
+      alt=""
+      hidden
+      src="a/f4e80b7fccfe.webp"
+    /><img id="sv-room" alt="" hidden src="a/b46899974ee3.webp" /><img
+      id="sv-occ"
+      alt=""
+      hidden
+      src="a/b9084ff8eaf3.webp"
+    /><img id="sv-tex" alt="" hidden src="a/157eedd31e8a.jpg" /><img
+      id="sv-cld"
+      alt=""
+      hidden
+      src="a/fb560737d62a.jpg"
+    /><img id="sv-moon" alt="" hidden src="a/135376cd014e.webp" />
+    <img id="qv-spr" alt="" hidden src="a/408f099e4c6a.webp" /><img
+      id="qv-room"
+      alt=""
+      hidden
+      src="a/8028b5b27b1f.webp"
+    /><img id="qv-occ" alt="" hidden src="a/3d3e2151768a.webp" /><img
+      id="yd-skyc"
+      alt=""
+      hidden
+      src="a/3aaaa0de9704.jpg"
+    /><img id="yd-skyf" alt="" hidden src="a/5ed602808e8f.jpg" /><img
+      id="yf-skyc"
+      alt=""
+      hidden
+      src="a/ca75e937108a.jpg"
+    /><img id="yf-skyf" alt="" hidden src="a/613fa2f051df.jpg" /><img
+      id="yc-skyc"
+      alt=""
+      hidden
+      src="a/4b4f498c1d65.jpg"
+    /><img id="yc-skyf" alt="" hidden src="a/c25a3db80da5.jpg" /><img
+      id="dv-skyc"
+      alt=""
+      hidden
+      src="a/72f90b3447de.jpg"
+    /><img id="dv-skyf" alt="" hidden src="a/8f80aa00d1ef.jpg" /><img
+      id="dv-room"
+      alt=""
+      hidden
+      src="a/a8b5e5d0926d.webp"
+    /><img id="dv-occ" alt="" hidden src="a/6d8f56d3e1c2.webp" /><img
+      id="av-skyc"
+      alt=""
+      hidden
+      src="a/9d3e694279b9.jpg"
+    /><img id="av-skyf" alt="" hidden src="a/e6c6c0ce2791.jpg" /><img
+      id="av-room"
+      alt=""
+      hidden
+      src="a/4930eec716b7.webp"
+    /><img id="av-occ" alt="" hidden src="a/5f2b7c97d189.webp" /><img
+      id="zv-skyc"
+      alt=""
+      hidden
+      src="a/9a73a15b9df7.jpg"
+    /><img id="zv-skyf" alt="" hidden src="a/583d3248a89f.jpg" /><img
+      id="zv-room"
+      alt=""
+      hidden
+      src="a/1cce2cc791b4.webp"
+    /><img id="zv-occ" alt="" hidden src="a/c0951f8194a8.webp" /><img
+      id="fv-skyc"
+      alt=""
+      hidden
+      src="a/41d3b7dcfc72.jpg"
+    /><img id="fv-skyf" alt="" hidden src="a/da12e6388843.jpg" /><img
+      id="fv-room"
+      alt=""
+      hidden
+      src="a/c2c694927fe0.webp"
+    /><img id="fv-occ" alt="" hidden src="a/de86789d4d92.webp" /><img
+      id="rv-skyc"
+      alt=""
+      hidden
+      src="a/a833b5fa39af.jpg"
+    /><img id="rv-skyf" alt="" hidden src="a/9ee297f04301.jpg" /><img
+      id="rv-room"
+      alt=""
+      hidden
+      src="a/fcab7460aa20.webp"
+    /><img id="rv-occ" alt="" hidden src="a/3e283b330d34.webp" />
+    <div id="stage" aria-hidden="false"><div id="layers"></div></div>
+    <div id="herologo"></div>
+    <div id="logo" class="ui"><img alt="Restore Point" src="a/a832e7807b0b.png" /></div>
+    <nav id="topnav" class="ui">
+      <a href="#" data-go="1">Studios</a><a href="#" data-catopen>Catalogue</a
+      ><a href="#" data-closet>Closet</a><a href="#" data-pg="about">About</a
+      ><a href="#" data-bagnav>Bag (<span data-bagcount>0</span>)</a>
+    </nav>
+    <div id="tl" class="ui">
+      <span>Restore Point</span><span>Y2K clothing</span><span>Est. 2026</span
+      ><span id="tlclock">00:00</span>
+    </div>
+    <p id="introtxt" class="ui">
+      Restore Point is a Y2K clothing label for people who miss the early 2000s. One wardrobe.
+      Scroll to step inside.
+    </p>
+    <nav id="list" aria-label="Studios"></nav>
+    <div id="meta"></div>
+    <div id="brackets"></div>
+    <button id="hint" class="ui">Scroll</button>
+    <p id="counter" class="ui"></p>
+    <p id="credits" class="ui">
+      Music: &ldquo;Ethernight Club&rdquo;, &ldquo;Floating Cities&rdquo;, &ldquo;Equatorial
+      Complex&rdquo;, &ldquo;The Snow Queen&rdquo;, &ldquo;Rising Tide&rdquo; by Kevin MacLeod
+      (incompetech.com), licensed under Creative Commons: By Attribution 4.0
+      (creativecommons.org/licenses/by/4.0/)
+    </p>
+    <p id="foot" class="ui">Restore Point &copy; 2026 (prototype)</p>
+    <section id="studio" tabindex="-1" aria-label="Studio">
+      <p class="tag"></p>
+      <h3></h3>
+      <p class="note">
+        Prototype: this is where the studio's themed scene and its products will live. Products,
+        prices and images will come from Shopify.
+      </p>
+      <div id="grid"></div>
+    </section>
+    <button class="close" data-close>Close &times;</button>
+    <div id="boot">
+      <div class="towers"></div>
+      <div class="load">
+        <p id="loadtxt">Restoring system</p>
+        <div id="bar"><i></i></div>
+      </div>
+      <div id="logohost"></div>
+      <p id="press">Press any key</p>
+    </div>
+    <div id="split" aria-hidden="true">
+      <button class="sp sp-t" data-split="theme">
+        <div class="sp-bg"></div>
+        <span class="sp-k">01</span><b>Shop by theme</b><small>Step inside the worlds</small
+        ><i class="sp-a">&rarr;</i>
+      </button>
+      <button class="sp sp-c" data-split="cat">
+        <div class="sp-bg"></div>
+        <span class="sp-k">02</span><b>Shop the catalogue</b><small>Flip through every piece</small
+        ><i class="sp-a">&rarr;</i>
+      </button>
+    </div>
+    <script src="js/assets.js"></script>
+    <script src="js/scene.bundle.js"></script>
+    <link rel="stylesheet" id="dw-css" href="css/shop.css" />
+    <script id="dw-js" src="js/shop.js"></script>
   </body>
 </html>
