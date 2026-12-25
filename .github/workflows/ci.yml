@@ -58,6 +58,9 @@ jobs:
         working-directory: api
         run: npm test
 
+      - name: Run web tests
+        run: npm run test:web
+
   # Runs the same tests against a real PostgreSQL, loaded from db/, and fails if
   # coverage of src/ drops below the thresholds in api/package.json.
   integration:

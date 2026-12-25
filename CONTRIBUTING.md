@@ -13,7 +13,7 @@ This page is for a teammate picking the project up. Read it with
 4. Open the shop at http://localhost:8080, Grafana at http://localhost:3000
    and Prometheus at http://localhost:9090.
 5. Check it works: `sh scripts/smoke-test.sh http://localhost:8080 10 write`.
-6. Run the checks CI runs: `npm run lint`, `npm run format:check`, `npm test`.
+6. Run the checks CI runs: `npm run lint`, `npm run format:check`, `npm test` and `npm run test:web` (the unit tests for the site scripts).
 
 The pre-commit hook (`.githooks/pre-commit`) runs lint and the format check
 before each commit.
