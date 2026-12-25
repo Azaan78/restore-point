@@ -28,6 +28,14 @@ module.exports = [
     },
   },
   {
+    // Unit tests for the web scripts run in Node and load the browser scripts as text.
+    files: ['web/test/**/*.js'],
+    languageOptions: {
+      sourceType: 'commonjs',
+      globals: { ...globals.node },
+    },
+  },
+  {
     // k6 scripts are ES modules that run in k6's own runtime, not in Node.
     files: ['loadtest/**/*.js'],
     languageOptions: {
