@@ -1,3 +1,5 @@
 node_modules
 package-lock.json
 imgs
+# Generated three.js app bundle for the site (see docs/WEB.md); never hand-edited.
+web/js/scene.bundle.js

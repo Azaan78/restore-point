@@ -4,7 +4,7 @@ const globals = require('globals');
 const security = require('eslint-plugin-security');
 
 module.exports = [
-  { ignores: ['node_modules/**'] },
+  { ignores: ['node_modules/**', 'web/js/scene.bundle.js'] },
   js.configs.recommended,
   // Static security checks (unsafe regex, eval, child_process, object injection and similar).
   security.configs.recommended,
