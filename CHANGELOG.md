@@ -2,6 +2,15 @@
 
 Each entry is one pull request. Dates are the real dates the work was merged.
 
+## 25 December 2026
+
+- PR #66: documentation for the new front end (this changelog, decisions 22 to 24, architecture, security, README and branch list).
+- PR #64: `scripts/web-checks.sh` in the end-to-end job: the page, assets, 404 for a missing asset, cache and gzip headers, and the SKUs in `/api/products`.
+- PR #63: the web unit tests run in CI on Node 20 and 22 (`npm run test:web`).
+- PR #61: `web/js/catalogue-api.js` overlays API price and stock on the site's catalogue by SKU, with a fallback to the built-in catalogue. 8 unit tests.
+- PR #60: the Y2K site replaces the catalogue page as the web tier. The generated three.js bundle is kept out of lint, format and diffs, nginx caches and compresses assets and returns a real 404 for a missing file, and `docs/WEB.md` records provenance and credits. Supplier photos are held out until their licence is confirmed.
+- PR #59: products get a SKU (migration 005) and the 33 products from the site are seeded.
+
 ## 18 December 2026
 
 - PR #53: rollback rehearsed on the live site (54 seconds each way, about 15 to 45 seconds unreachable during the switch) and a fresh-clone test of the README steps recorded.
