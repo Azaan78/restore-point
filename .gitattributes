@@ -1,0 +1,7 @@
+# The site's three.js app bundle is generated and minified: keep it out of diffs and
+# GitHub's language statistics. See docs/WEB.md.
+web/js/scene.bundle.js linguist-generated=true -diff
+# Media is binary; never normalise line endings or diff it as text.
+web/a/** binary
+web/audio/** binary
+web/m/** binary
