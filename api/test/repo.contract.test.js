@@ -59,6 +59,14 @@ for (const [name, make, prepare] of implementations) {
       assert.deepEqual(await repo.listProducts({ world: 'no-such-world' }), []);
     });
 
+    test('gives each Y2K site product a unique SKU and leaves the original products without one', async () => {
+      const got = await repo.listProducts();
+      const withSku = got.filter((p) => p.sku !== null);
+      assert.equal(withSku.length, 33);
+      assert.ok(withSku.every((p) => /^SU[A-Z0-9]+$/.test(p.sku)));
+      assert.equal(new Set(withSku.map((p) => p.sku)).size, withSku.length);
+      assert.equal(got.length - withSku.length, 7);
+    });
     test('gets one product, or null when it does not exist', async () => {
       assert.deepEqual(await repo.getProduct(products[0].id), products[0]);
       assert.equal(await repo.getProduct(999999), null);

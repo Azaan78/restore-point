@@ -31,7 +31,7 @@ function createPostgresRepo(connectionString) {
     },
     async listProducts({ world } = {}) {
       const { rows } = await pool.query(
-        `SELECT p.id, p.world_id AS "worldId", p.name, p.price_pence AS "pricePence", p.stock
+        `SELECT p.id, p.world_id AS "worldId", p.sku, p.name, p.price_pence AS "pricePence", p.stock
            FROM products p JOIN worlds w ON w.id = p.world_id
           WHERE $1::text IS NULL OR w.slug = $1
           ORDER BY p.id`,
@@ -41,7 +41,7 @@ function createPostgresRepo(connectionString) {
     },
     async getProduct(id) {
       const { rows } = await pool.query(
-        `SELECT id, world_id AS "worldId", name, price_pence AS "pricePence", stock
+        `SELECT id, world_id AS "worldId", sku, name, price_pence AS "pricePence", stock
            FROM products WHERE id = $1`,
         [id],
       );
@@ -52,7 +52,7 @@ function createPostgresRepo(connectionString) {
     async setStock(id, stock) {
       const { rows } = await pool.query(
         `UPDATE products SET stock = $2 WHERE id = $1
-         RETURNING id, world_id AS "worldId", name, price_pence AS "pricePence", stock`,
+         RETURNING id, world_id AS "worldId", sku, name, price_pence AS "pricePence", stock`,
         [id, stock],
       );
       return rows[0] || null;

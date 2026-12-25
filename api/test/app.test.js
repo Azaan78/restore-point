@@ -49,6 +49,13 @@ test('GET /api/products lists the catalogue and can filter by world', async () =
   assert.deepEqual(none, []);
 });
 
+test('products carry a SKU so the site can match them to its own catalogue', async () => {
+  const site = await (await fetch(`${base}/api/products/28`)).json();
+  assert.equal(site.sku, 'SU00025224');
+  assert.equal(site.name, 'Punk Denim Mini Skirt');
+  const original = await (await fetch(`${base}/api/products/1`)).json();
+  assert.equal(original.sku, null);
+});
 test('GET /api/products/:id returns one product, 404 if missing, 400 if invalid', async () => {
   assert.equal((await fetch(`${base}/api/products/1`)).status, 200);
   assert.equal((await fetch(`${base}/api/products/9999`)).status, 404);
