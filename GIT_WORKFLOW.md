@@ -34,6 +34,12 @@ pull requests. Branches are kept after merging so the history can be inspected.
 | `docs/branch-protection`         | -                             | Branch protection ruleset and releases documented (issue #48)                  | Merged, [PR #49](https://github.com/newcastleuniversity-computing/csc3131-actions-c4029726/pull/49) |
 | `fix/alpine-security-patches`    | -                             | Alpine security updates after a Trivy failure (issue #50)                      | Merged, [PR #51](https://github.com/newcastleuniversity-computing/csc3131-actions-c4029726/pull/51) |
 | `docs/rollback-rehearsal`        | -                             | Rollback rehearsal and fresh-clone test recorded (issue #52)                   | [PR #53](https://github.com/newcastleuniversity-computing/csc3131-actions-c4029726/pull/53)         |
+| `feat/catalogue-skus`            | -                             | Product SKUs and the 33 site products (issue #56)                              | Merged, [PR #59](https://github.com/newcastleuniversity-computing/csc3131-actions-c4029726/pull/59) |
+| `feat/y2k-front-end`             | -                             | The Y2K site as the web tier (issue #55)                                       | Merged, [PR #60](https://github.com/newcastleuniversity-computing/csc3131-actions-c4029726/pull/60) |
+| `feat/web-catalogue-adapter`     | -                             | API price and stock onto the site by SKU (issue #57)                           | Merged, [PR #61](https://github.com/newcastleuniversity-computing/csc3131-actions-c4029726/pull/61) |
+| `ci/web-unit-tests`              | -                             | Web unit tests in CI (issue #58)                                               | [PR #63](https://github.com/newcastleuniversity-computing/csc3131-actions-c4029726/pull/63)         |
+| `ci/web-smoke-checks`            | -                             | Web tier checks in the end-to-end job (issue #62)                              | [PR #64](https://github.com/newcastleuniversity-computing/csc3131-actions-c4029726/pull/64)         |
+| `docs/web-release`               | -                             | Docs and release v1.2.0 for the new front end (issue #65)                      | [PR #66](https://github.com/newcastleuniversity-computing/csc3131-actions-c4029726/pull/66)         |
 
 ## Merged branches
 

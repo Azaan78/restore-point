@@ -7,11 +7,11 @@ repository is about how it is built, tested, shipped and run.
 browser --> nginx (static web + load balancer) --> api x3 (Node/Express) --> PostgreSQL
 ```
 
-| Tier     | Folder           | Notes                                                                                                                                                 |
-| -------- | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Entry    | `nginx/`, `web/` | Serves the static page from `web/`; round-robin load balancer for `/api`, re-resolves the `api` service name every 5 s. Caches the catalogue for 5 s. |
-| API      | `api/`           | Stateless Express app. Any replica can answer any request.                                                                                            |
-| Database | `db/`            | Numbered SQL files in `db/migrations/`, applied by `api/migrate.js`.                                                                                  |
+| Tier     | Folder           | Notes                                                                                                                                                                                                         |
+| -------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Entry    | `nginx/`, `web/` | Serves the Y2K site from `web/` (see [WEB.md](WEB.md)), caching and compressing its assets; round-robin load balancer for `/api`, re-resolves the `api` service name every 5 s. Caches the catalogue for 5 s. |
+| API      | `api/`           | Stateless Express app. Any replica can answer any request.                                                                                                                                                    |
+| Database | `db/`            | Numbered SQL files in `db/migrations/`, applied by `api/migrate.js`.                                                                                                                                          |
 
 ## Decisions
 
