@@ -30,6 +30,9 @@ jobs:
       - name: Run the smoke test through nginx
         run: sh scripts/smoke-test.sh http://localhost:8080 36 write
 
+      - name: Check the web tier through nginx
+        run: sh scripts/web-checks.sh http://localhost:8080
+
       - name: Check the cache, the admin key, overselling and cancelling
         run: |
           key="$(grep '^ADMIN_API_KEY=' .env | cut -d= -f2-)"
