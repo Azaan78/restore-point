@@ -64,6 +64,16 @@ Before the ruleset, the same flow was followed by convention. If a CI job is ren
 
 Releases are annotated tags with GitHub release notes: `v1.0.0` is the 15 December baseline and `v1.1.0` covers the 17 to 18 December work. See `CHANGELOG.md` for what each contains.
 
+## Automation on pull requests
+
+Three small tools act on every pull request, so the workflow does not depend on remembering the rules:
+
+- **Title check** (`.github/workflows/pr-title.yml`, rule in `scripts/pr-title.js`, tests in `scripts/test/`): the title must be a conventional commit, `type(scope): summary`, which is how every merged title already reads. The title reaches the script through an environment variable, never pasted into a command.
+- **Labels** (`.github/workflows/labeler.yml`, rules in `.github/labeler.yml`): `actions/labeler` adds `api`, `web`, `database`, `infrastructure`, `ci`, `docs` or `dependencies` from the folders a pull request changes. It runs on `pull_request_target`, which is safe because it checks out nothing from the pull request.
+- **Release notes** (`.github/release.yml`): "Generate release notes" on a GitHub release groups the merged pull requests by those labels and leaves Dependabot out.
+
+Dependabot titles follow the same rule through the `commit-message` prefix in `.github/dependabot.yml`. The title check is a visible check but not one of the four required ones: making it required is a ruleset change, which is the repository owner's decision.
+
 ## Dependabot branches
 
 Dependabot opens its own branches and pull requests (`dependabot/...`). `actions/checkout` 7 (PR #9) and
