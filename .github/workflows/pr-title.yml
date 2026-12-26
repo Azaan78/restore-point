@@ -1,0 +1,26 @@
+name: Pull request title
+
+# Fails a pull request whose title is not a conventional commit, so the history and the
+# generated release notes stay readable. The rule is in scripts/pr-title.js, which has tests.
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  title:
+    name: Pull request title
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Check the title follows the conventional commit rule
+        env:
+          # Passed as an environment variable, never pasted into the script text, so a
+          # title cannot inject commands.
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: node scripts/pr-title.js "$PR_TITLE"

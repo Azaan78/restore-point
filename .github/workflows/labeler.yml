@@ -1,0 +1,26 @@
+name: Label pull requests
+
+# Labels each pull request by the folders it changes (see .github/labeler.yml). The labels
+# group the generated release notes (see .github/release.yml).
+#
+# pull_request_target runs the workflow from main and gives a token that can write labels,
+# including on Dependabot pull requests. That is safe here because nothing from the pull
+# request is checked out or run: the labeler only reads the list of changed file names.
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  label:
+    name: Label by changed folders
+    runs-on: ubuntu-latest
+    steps:
+      - name: Apply labels
+        uses: actions/labeler@v7
+        with:
+          sync-labels: true
