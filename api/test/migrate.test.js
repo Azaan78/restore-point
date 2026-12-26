@@ -1,8 +1,5 @@
 'use strict';
 
-// The tests write throw-away SQL files into temporary folders, which is the point of them.
-/* eslint-disable security/detect-non-literal-fs-filename */
-
 // These tests need a real PostgreSQL server (DATABASE_URL), so they are skipped without one.
 // Each test works in its own schema, so it cannot disturb the other tests or the seeded data.
 const test = require('node:test');
