@@ -1,0 +1,20 @@
+# Release notes written by GitHub ("Generate release notes"): pull requests are grouped by the
+# labels that .github/workflows/labeler.yml adds.
+changelog:
+  exclude:
+    authors: [dependabot, 'dependabot[bot]']
+  categories:
+    - title: API and data
+      labels: [api, database]
+    - title: Storefront
+      labels: [web]
+    - title: Infrastructure and monitoring
+      labels: [infrastructure]
+    - title: CI and workflow
+      labels: [ci]
+    - title: Documentation
+      labels: [docs]
+    - title: Dependencies
+      labels: [dependencies]
+    - title: Other changes
+      labels: ['*']
