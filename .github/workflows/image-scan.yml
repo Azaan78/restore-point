@@ -14,7 +14,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Build the API image
-        run: docker build --tag restore-point-api:scan ./api
+        run: docker build --file api/Dockerfile --tag restore-point-api:scan .
       - name: Scan the image with Trivy
         # Fails on fixable HIGH or CRITICAL findings. Same command used locally.
         run: |
