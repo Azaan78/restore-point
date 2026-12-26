@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="css/site.css" />
   </head>
   <body>
+    <!-- Custom chrome mouse pointer -->
     <div id="cursor">
       <svg viewBox="0 0 24 34" width="40" height="57" aria-hidden="true">
         <defs>
@@ -45,6 +46,7 @@
         />
       </svg>
     </div>
+    <!-- Loading flash, sound and screen toggles, and preloaded scene images -->
     <div id="tboot"></div>
     <button id="snd" class="ui" type="button">Sound: ON</button
     ><button id="tvtog">TV screen: OFF</button
@@ -170,14 +172,17 @@
       hidden
       src="a/fcab7460aa20.webp"
     /><img id="rv-occ" alt="" hidden src="a/3e283b330d34.webp" />
+    <!-- Container for the 3D scene -->
     <div id="stage" aria-hidden="false"><div id="layers"></div></div>
     <div id="herologo"></div>
+    <!-- Logo and top navigation -->
     <div id="logo" class="ui"><img alt="Restore Point" src="a/a832e7807b0b.png" /></div>
     <nav id="topnav" class="ui">
       <a href="#" data-go="1">Studios</a><a href="#" data-catopen>Catalogue</a
       ><a href="#" data-closet>Closet</a><a href="#" data-pg="about">About</a
       ><a href="#" data-bagnav>Bag (<span data-bagcount>0</span>)</a>
     </nav>
+    <!-- Brand details, clock and introduction -->
     <div id="tl" class="ui">
       <span>Restore Point</span><span>Y2K clothing</span><span>Est. 2026</span
       ><span id="tlclock">00:00</span>
@@ -186,11 +191,13 @@
       Restore Point is a Y2K clothing label for people who miss the early 2000s. One wardrobe.
       Scroll to step inside.
     </p>
+    <!-- Studio list, scroll hint and room counter -->
     <nav id="list" aria-label="Studios"></nav>
     <div id="meta"></div>
     <div id="brackets"></div>
     <button id="hint" class="ui">Scroll</button>
     <p id="counter" class="ui"></p>
+    <!-- Music credits (required by the CC BY 4.0 licence) -->
     <p id="credits" class="ui">
       Music: &ldquo;Ethernight Club&rdquo;, &ldquo;Floating Cities&rdquo;, &ldquo;Equatorial
       Complex&rdquo;, &ldquo;The Snow Queen&rdquo;, &ldquo;Rising Tide&rdquo; by Kevin MacLeod
@@ -198,6 +205,7 @@
       (creativecommons.org/licenses/by/4.0/)
     </p>
     <p id="foot" class="ui">Restore Point &copy; 2026 (prototype)</p>
+    <!-- Panel shown when a studio is opened -->
     <section id="studio" tabindex="-1" aria-label="Studio">
       <p class="tag"></p>
       <h3></h3>
@@ -208,6 +216,7 @@
       <div id="grid"></div>
     </section>
     <button class="close" data-close>Close &times;</button>
+    <!-- Loading screen -->
     <div id="boot">
       <div class="towers"></div>
       <div class="load">
@@ -217,6 +226,7 @@
       <div id="logohost"></div>
       <p id="press">Press any key</p>
     </div>
+    <!-- First choice: shop by theme or by catalogue -->
     <div id="split" aria-hidden="true">
       <button class="sp sp-t" data-split="theme">
         <div class="sp-bg"></div>
@@ -229,6 +239,7 @@
         ><i class="sp-a">&rarr;</i>
       </button>
     </div>
+    <!-- Scripts: assets and scene first, then shop features and API calls -->
     <script src="js/assets.js"></script>
     <script src="js/scene.bundle.js"></script>
     <link rel="stylesheet" id="dw-css" href="css/shop.css" />

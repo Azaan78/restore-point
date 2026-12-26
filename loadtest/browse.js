@@ -36,7 +36,9 @@ export default function () {
         responseCallback: http.expectedStatuses(201, 409),
       },
     );
+
     check(order, { 'order placed or sold out': (r) => r.status === 201 || r.status === 409 });
   }
+
   sleep(0.5);
 }

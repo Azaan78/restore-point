@@ -6,11 +6,13 @@ const vm = require('node:vm');
 
 // The adapter is a browser script, so load it into a bare context and read what it exports.
 const source = fs.readFileSync(path.join(__dirname, '..', 'js', 'catalogue-api.js'), 'utf8');
+
 function loadAdapter() {
   const context = vm.createContext({});
   vm.runInContext(source, context);
   return context.RPCatalogue;
 }
+
 const { mergeCatalogue, loadCatalogue } = loadAdapter();
 
 const apiRows = [
@@ -24,10 +26,12 @@ const apiRows = [
   },
   { id: 1, worldId: 1, sku: null, name: 'Chrome Baby Tee', pricePence: 2400, stock: 0 },
 ];
+
 const siteProducts = () => [
   { id: 'SU00025224', name: 'Punk Denim Mini Skirt' },
   { id: 'SU99999999', name: 'Not in the API' },
 ];
+
 const okResponse = (body) => ({ ok: true, json: async () => body });
 
 test('merges price in pounds, stock and API id onto the product with the same SKU', () => {
@@ -46,11 +50,13 @@ test('leaves products the API does not know untouched', () => {
 
 test('ignores API rows without a SKU and rows with a bad price', () => {
   const prods = siteProducts();
+
   const rows = [
     { id: 1, sku: null, pricePence: 100, stock: 1 },
     { id: 2, sku: 'SU00025224', pricePence: -5, stock: 1 },
     { id: 3, sku: 'SU00025224', pricePence: 'free', stock: 1 },
   ];
+
   assert.equal(mergeCatalogue(prods, rows), 0);
   assert.equal(prods[0].price, undefined);
 });
@@ -64,6 +70,7 @@ test('loadCatalogue merges the API answer and reports the match count', async ()
 
 test('loadCatalogue announces the merge to the page', async () => {
   const events = [];
+
   const win = {
     __rp: { prods: siteProducts() },
     CustomEvent: class {
@@ -74,6 +81,7 @@ test('loadCatalogue announces the merge to the page', async () => {
     },
     dispatchEvent: (e) => events.push(e),
   };
+
   await loadCatalogue(win, async () => okResponse(apiRows));
   assert.equal(events.length, 1);
   assert.equal(events[0].type, 'rp:catalogue');
@@ -82,9 +90,11 @@ test('loadCatalogue announces the merge to the page', async () => {
 
 test('keeps the built-in catalogue when the API is unreachable', async () => {
   const win = { __rp: { prods: siteProducts() } };
+
   const matched = await loadCatalogue(win, async () => {
     throw new Error('network down');
   });
+
   assert.equal(matched, 0);
   assert.equal(win.__rp.prods[0].price, undefined);
 });

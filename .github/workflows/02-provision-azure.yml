@@ -1,5 +1,7 @@
+# Create the Azure App Service from the Bicep template
 name: 02 - Provision Azure App Service
 
+# Run by hand only, as infrastructure rarely changes
 on:
   workflow_dispatch:
 
@@ -15,6 +17,8 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
+
+      # Credentials come from repository variables and one secret
 
       - name: Sign in to Azure
         uses: azure/login@v2
@@ -32,6 +36,7 @@ jobs:
         shell: bash
         run: echo "name=ghcr.io/${GITHUB_REPOSITORY,,}:${IMAGE_TAG}" >> "$GITHUB_OUTPUT"
 
+      # Bicep is declarative, so running this again only applies differences
       - name: Create or update App Service using Bicep
         uses: azure/arm-deploy@v2
         with:

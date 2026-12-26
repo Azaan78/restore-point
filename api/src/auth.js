@@ -14,14 +14,18 @@ const digest = (value) => createHash('sha256').update(String(value)).digest();
  */
 function requireApiKey(expectedKey) {
   const expected = expectedKey ? digest(expectedKey) : null;
+
   return (req, res, next) => {
     if (!expected) {
       return res.status(503).json({ error: 'admin api is not enabled' });
     }
+
     const given = req.get('x-api-key');
+
     if (!given || !timingSafeEqual(digest(given), expected)) {
       return res.status(401).json({ error: 'a valid X-API-Key header is required' });
     }
+
     return next();
   };
 }

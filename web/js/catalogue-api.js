@@ -12,10 +12,13 @@
   /** Copy price (pounds), stock and the API id onto matching products. Returns how many matched. */
   function mergeCatalogue(prods, apiProducts) {
     const bySku = new Map();
+
     for (const row of apiProducts) {
       if (row && typeof row.sku === 'string') bySku.set(row.sku, row);
     }
+
     let matched = 0;
+
     for (const product of prods) {
       const row = bySku.get(product.id);
       if (!row || !Number.isFinite(row.pricePence) || row.pricePence < 0) continue;
@@ -24,21 +27,25 @@
       product.apiId = row.id;
       matched += 1;
     }
+
     return matched;
   }
 
   /** Fetch /api/products and merge it into win.__rp.prods. Never throws; returns the match count. */
   async function loadCatalogue(win, fetchFn) {
     if (!win.__rp || !Array.isArray(win.__rp.prods)) return 0;
+
     try {
       const res = await fetchFn('/api/products');
       if (!res.ok) return 0;
       const body = await res.json();
       if (!Array.isArray(body)) return 0;
       const matched = mergeCatalogue(win.__rp.prods, body);
+
       if (typeof win.dispatchEvent === 'function' && typeof win.CustomEvent === 'function') {
         win.dispatchEvent(new win.CustomEvent('rp:catalogue', { detail: { matched } }));
       }
+
       return matched;
     } catch {
       return 0;

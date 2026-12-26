@@ -27,6 +27,7 @@ function cacheControlFor(webDir, filePath) {
 function createWebRouter(webDir) {
   const router = express.Router();
   router.use(compression());
+
   router.use(
     express.static(webDir, {
       index: 'index.html',
@@ -35,6 +36,7 @@ function createWebRouter(webDir) {
       },
     }),
   );
+
   return router;
 }
 

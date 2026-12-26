@@ -10,17 +10,21 @@ const KEY = 'test-admin-key';
 
 async function start(t, adminApiKey = KEY) {
   const app = createApp({ repo: createMemoryRepo(), instanceId: 'test', adminApiKey });
+
   const server = await new Promise((resolve) => {
     const s = app.listen(0, () => resolve(s));
   });
+
   t.after(() => server.close());
   const base = `http://127.0.0.1:${server.address().port}`;
+
   const call = (method, path, { key, body } = {}) =>
     fetch(base + path, {
       method,
       headers: { 'content-type': 'application/json', ...(key ? { 'x-api-key': key } : {}) },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
+
   return { call };
 }
 
@@ -39,16 +43,20 @@ test('a missing or wrong key is refused with 401', async (t) => {
 
 test('the right key lists orders, newest first, with a limit', async (t) => {
   const { call } = await start(t);
+
   for (const productId of [1, 2, 3]) {
     await call('POST', '/api/orders', { body: { items: [{ productId, quantity: 1 }] } });
   }
+
   const res = await call('GET', '/api/admin/orders?limit=2', { key: KEY });
   assert.equal(res.status, 200);
   const orders = await res.json();
+
   assert.deepEqual(
     orders.map((o) => o.id),
     [3, 2],
   );
+
   const odd = await call('GET', '/api/admin/orders?limit=banana', { key: KEY });
   assert.equal((await odd.json()).length, 3);
 });
@@ -58,15 +66,19 @@ test('restocking changes the stock level and an order can then succeed', async (
   const sold = await call('PATCH', '/api/admin/products/4/stock', { key: KEY, body: { stock: 0 } });
   assert.equal(sold.status, 200);
   assert.equal((await sold.json()).stock, 0);
+
   const refused = await call('POST', '/api/orders', {
     body: { items: [{ productId: 4, quantity: 1 }] },
   });
+
   assert.equal(refused.status, 409);
 
   await call('PATCH', '/api/admin/products/4/stock', { key: KEY, body: { stock: 5 } });
+
   const ok = await call('POST', '/api/orders', {
     body: { items: [{ productId: 4, quantity: 1 }] },
   });
+
   assert.equal(ok.status, 201);
 });
 

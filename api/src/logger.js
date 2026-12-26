@@ -18,6 +18,7 @@ function createLogger(write = (line) => process.stdout.write(`${line}\n`)) {
     (level) =>
     (message, fields = {}) =>
       write(JSON.stringify({ time: new Date().toISOString(), level, message, ...fields }));
+
   return { info: log('info'), warn: log('warn'), error: log('error') };
 }
 
@@ -35,8 +36,10 @@ function requestLogger(logger) {
     res.on('finish', () => {
       if (QUIET_PATHS.has(req.path)) return;
       const durationMs = Number(process.hrtime.bigint() - start) / 1e6;
+
       const log =
         res.statusCode >= 500 ? logger.error : res.statusCode >= 400 ? logger.warn : logger.info;
+
       log('request', {
         requestId: req.id,
         method: req.method,
@@ -45,6 +48,7 @@ function requestLogger(logger) {
         durationMs: Math.round(durationMs * 10) / 10,
       });
     });
+
     next();
   };
 }

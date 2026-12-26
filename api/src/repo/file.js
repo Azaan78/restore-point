@@ -22,6 +22,7 @@ function createFileRepo(filePath, { logger } = {}) {
   // crash leaves either the old file or the new one, never half of each.
   function save(state) {
     const temp = `${filePath}.tmp`;
+
     try {
       fs.writeFileSync(temp, JSON.stringify(state));
       fs.renameSync(temp, filePath);
@@ -35,6 +36,7 @@ function createFileRepo(filePath, { logger } = {}) {
 
   function load() {
     let raw;
+
     try {
       raw = fs.readFileSync(filePath, 'utf8');
     } catch (err) {
@@ -44,13 +46,17 @@ function createFileRepo(filePath, { logger } = {}) {
           error: err.message,
         });
       }
+
       return null;
     }
+
     try {
       const state = JSON.parse(raw);
+
       if (!Array.isArray(state.catalogue) || !Array.isArray(state.orders)) {
         throw new Error('the file does not hold a catalogue and orders');
       }
+
       return state;
     } catch (err) {
       // Keep the bad file for inspection instead of overwriting it.
@@ -59,10 +65,12 @@ function createFileRepo(filePath, { logger } = {}) {
       } catch {
         // Nothing more can be done; the next save replaces it.
       }
+
       log.warn('the data file was unreadable and was set aside; starting from the seed data', {
         file: filePath,
         error: err.message,
       });
+
       return null;
     }
   }
@@ -71,9 +79,11 @@ function createFileRepo(filePath, { logger } = {}) {
   // their seed stock, and leave every product that is already there exactly as saved.
   function addNewSeedProducts(state) {
     const known = new Set(state.catalogue.map((p) => p.id));
+
     for (const product of products) {
       if (!known.has(product.id)) state.catalogue.push({ ...product });
     }
+
     return state;
   }
 
@@ -87,9 +97,11 @@ function createFileRepo(filePath, { logger } = {}) {
   }
 
   const saved = load();
+
   const initial = saved
     ? addNewSeedProducts(saved)
     : { catalogue: products.map((p) => ({ ...p })), orders: [] };
+
   const repo = createMemoryRepo({ initial, onChange: save });
   save(initial);
   log.info('data file ready', { file: filePath, orders: initial.orders.length });

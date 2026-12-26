@@ -27,22 +27,27 @@ function listMigrations(dir) {
 async function migrate(connectionString, dir, log = () => {}) {
   const pool = new Pool({ connectionString, max: 1 });
   const client = await pool.connect();
+
   try {
     await client.query('SELECT pg_advisory_lock($1)', [LOCK_KEY]);
+
     await client.query(
       `CREATE TABLE IF NOT EXISTS schema_migrations (
          version    TEXT PRIMARY KEY,
          applied_at TIMESTAMPTZ NOT NULL DEFAULT now()
        )`,
     );
+
     const { rows } = await client.query('SELECT version FROM schema_migrations');
     const done = new Set(rows.map((row) => row.version));
 
     const applied = [];
+
     for (const name of listMigrations(dir)) {
       if (done.has(name)) continue;
       // eslint-disable-next-line security/detect-non-literal-fs-filename
       const sql = fs.readFileSync(path.join(dir, name), 'utf8');
+
       try {
         await client.query('BEGIN');
         await client.query(sql);
@@ -52,9 +57,11 @@ async function migrate(connectionString, dir, log = () => {}) {
         await client.query('ROLLBACK');
         throw new Error(`migration ${name} failed: ${err.message}`, { cause: err });
       }
+
       applied.push(name);
       log(`applied ${name}`);
     }
+
     return applied;
   } finally {
     await client.query('SELECT pg_advisory_unlock($1)', [LOCK_KEY]).catch(() => {});
