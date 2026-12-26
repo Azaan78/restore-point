@@ -4,7 +4,7 @@
   "private": true,
   "description": "Restore Point: monorepo root holding shared lint and format tooling. Application code lives in api/, web/ and db/.",
   "scripts": {
-    "lint": "eslint .",
+    "lint": "eslint . --max-warnings 0",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "npm --prefix api test",
