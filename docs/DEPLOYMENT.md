@@ -23,11 +23,14 @@ The first run of workflow 05 (18 December 2026, after pull request #45) built, d
 
 ## What is not deployed
 
-Azure has no PostgreSQL here. Without `DATABASE_URL` the API falls back to its in-memory store
-(`api/src/repo/memory.js`), so the hosted catalogue is read-only seed data and orders are not
-persisted. The admin routes are off there too, because no `ADMIN_API_KEY` is set on the web app, so they answer 503. The database tier, load balancing, monitoring and the load test were run and verified
-locally with Docker Compose. A managed PostgreSQL service was not added because every Azure option
-needs paid resources and a free external one needs a new account.
+Azure has no PostgreSQL here, because every Azure option needs paid resources and a free external one
+needs a new account. Without `DATABASE_URL` the API keeps its state in one JSON file on the App Service
+`/home` disk (`DATA_FILE`, `api/src/repo/file.js`), so orders and stock changes survive restarts and
+deploys, using storage the plan already includes. It is one process writing one file, so it is not a
+database: it cannot be shared by several instances, and if a write fails the error is logged and the app
+carries on in memory. The storefront is served by the same container (`WEB_DIR`), so the live URL shows
+the site. The admin routes are off there too, because no `ADMIN_API_KEY` is set on the web app, so they answer 503. The database tier, load balancing, monitoring and the load test were run and verified
+locally with Docker Compose.
 
 ## Rolling back and recovering
 
@@ -43,7 +46,7 @@ Image tags are commit SHAs, so every merged commit can be redeployed.
 | A migration failed halfway                     | Each migration runs in one transaction, so nothing is applied for that file. Fix the file only if it has not run anywhere else, otherwise add a new migration. |
 
 Rehearsed on 18 December 2026 against the live site: workflow 03 deployed the image from `47b2c58` (PR #45) in 54 seconds, the job log showed the app pointing at that tag, and `/health` answered 200 from a new container. A second run rolled forward to `2a3cda9` (PR #51), also in 54 seconds. Rolling back changes only the image the app runs. It does not
-undo database changes, which matters locally but not on Azure, where the data is in memory and is reset on every restart.
+undo database changes, which matters locally. On Azure the data file lives on the plan's disk, not in the image, so a rollback does not reset it.
 
 App Service B1 has no deployment slots (they start at the Standard tier), so there is no staging slot to swap. Every deploy restarts the app: during the rehearsal a poll every 5 seconds saw the site unreachable for roughly 15 to 45 seconds. Standard tier slots would remove that gap at a higher cost. The smoke
 test after deploy is the safety check instead.

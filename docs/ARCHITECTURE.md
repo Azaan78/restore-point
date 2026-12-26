@@ -17,6 +17,8 @@ browser --> nginx (static web + load balancer) --> api x3 (Node/Express) --> Pos
 
 - **Repository injected into the app.** `createApp({ repo })` lets the same routes run on
   PostgreSQL in production and an in-memory store in unit tests, so tests need no database.
+- **Three stores behind one interface.** PostgreSQL (Compose and CI), a JSON file (Azure) and memory
+  (unit tests). The same contract test runs against all of them, so they cannot drift apart.
 - **Money in pence.** Integers, never floats.
 - **Stateless API.** Needed so replicas can be added freely. All state lives in PostgreSQL.
 - **Liveness and readiness are separate.** `/health` says the process is up; `/ready` also
