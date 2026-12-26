@@ -9,6 +9,7 @@
     "format:check": "prettier --check .",
     "test": "npm --prefix api test",
     "test:web": "cd web && node --test",
+    "test:scripts": "cd scripts && node --test",
     "prepare": "git config core.hooksPath .githooks || true"
   },
   "license": "MIT",
