@@ -4,7 +4,7 @@ Each entry is one pull request. Dates are the real dates the work was merged.
 
 ## 26 December 2026
 
-- PR #13: `express-rate-limit` 7 to 8 (Dependabot), after CI passed on the rebased branch.
+- PR #12, #13, #14 and #77: Express 4 to 5, `express-rate-limit` 7 to 8, Helmet 8 to 9 and a `globals` patch (Dependabot), each merged after CI passed on the rebased branch.
 - PR #76: lint runs with `--max-warnings 0`; one reasoned override for `web/js/shop.js`.
 - PR #75: pull request title check, automatic labels, release note categories and conventional Dependabot titles.
 - PR #74: demo checkout from the bag, posting to `/api/orders`. 10 unit tests.
