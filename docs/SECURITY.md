@@ -24,7 +24,8 @@ runtime stage that has npm removed. The second scan reported 0 HIGH and 0 CRITIC
 ## Limits
 
 - The Compose passwords are development defaults. A real deployment must set its own.
-- The in-memory fallback store has no persistence and is for tests and the free host only.
+- The file-backed store on the free host keeps orders in one JSON file written by one process. It has no locking for several writers, no backup and no encryption beyond the platform's, so it is fine for a demo and not for real customer data. An order holds only product ids and quantities, and the demo checkout takes no payment.
+- The API sends a content security policy (`default-src 'self'`, with `blob:` allowed for images, media and workers because the scene needs it), checked in `api/test/web.test.js`.
 - Promtail reads container logs through the Docker socket, which is mounted read-only. A read-only mount does not make the Docker API read-only: anything that can reach the socket can still ask the daemon to do things. Promtail is the only service with it, it only talks to Loki, and a relabel rule keeps just the `api` and `nginx` logs. This is acceptable for a local demo. A real deployment should ship logs from files or a logging driver instead, so no service needs the socket.
 - The admin API uses one shared key. It cannot be scoped or rotated per person.
 - The site's minified three.js bundle (`web/js/scene.bundle.js`) is generated and is excluded from ESLint and Prettier, so it gets no static analysis of its own. It is a vendored static file with no network calls of its own, gitleaks and Trivy still cover the repository and the nginx image, and `docs/WEB.md` says how to replace it. The bag and account live in the browser's `localStorage`; there is no checkout and no card data.

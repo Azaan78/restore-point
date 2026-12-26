@@ -40,6 +40,12 @@ pull requests. Branches are kept after merging so the history can be inspected.
 | `ci/web-unit-tests`              | -                             | Web unit tests in CI (issue #58)                                               | [PR #63](https://github.com/newcastleuniversity-computing/csc3131-actions-c4029726/pull/63)         |
 | `ci/web-smoke-checks`            | -                             | Web tier checks in the end-to-end job (issue #62)                              | [PR #64](https://github.com/newcastleuniversity-computing/csc3131-actions-c4029726/pull/64)         |
 | `docs/web-release`               | -                             | Docs and release v1.2.0 for the new front end (issue #65)                      | [PR #66](https://github.com/newcastleuniversity-computing/csc3131-actions-c4029726/pull/66)         |
+| `feat/file-store`                | -                             | Orders survive a restart on Azure (issue #67)                                  | Merged, [PR #72](https://github.com/newcastleuniversity-computing/csc3131-actions-c4029726/pull/72) |
+| `feat/serve-web`                 | -                             | The API image serves the storefront (issue #68)                                | Merged, [PR #73](https://github.com/newcastleuniversity-computing/csc3131-actions-c4029726/pull/73) |
+| `feat/web-checkout`              | -                             | Demo checkout from the bag (issue #69)                                         | Merged, [PR #74](https://github.com/newcastleuniversity-computing/csc3131-actions-c4029726/pull/74) |
+| `ci/pr-title-labeler`            | -                             | Title check, labels and release notes (issue #70)                              | Merged, [PR #75](https://github.com/newcastleuniversity-computing/csc3131-actions-c4029726/pull/75) |
+| `ci/lint-zero-warnings`          | -                             | Lint fails on any warning (issue #71)                                          | Merged, [PR #76](https://github.com/newcastleuniversity-computing/csc3131-actions-c4029726/pull/76) |
+| `docs/live-storefront-release`   | -                             | Docs for the live storefront, checkout and tooling (issue #78)                 | Open pull request                                                                                   |
 
 ## Merged branches
 
@@ -62,7 +68,7 @@ pull requests. Branches are kept after merging so the history can be inspected.
 
 Before the ruleset, the same flow was followed by convention. If a CI job is renamed, update the required check in Settings > Rules > Rulesets, or merges will wait for a check that never reports.
 
-Releases are annotated tags with GitHub release notes: `v1.0.0` is the 15 December baseline and `v1.1.0` covers the 17 to 18 December work. See `CHANGELOG.md` for what each contains.
+Releases are tags with GitHub release notes: `v1.0.0` is the 15 December baseline, `v1.1.0` covers the 17 to 18 December work, `v1.2.0` the new front end and `v1.3.0` the live storefront and checkout. See `CHANGELOG.md` for what each contains.
 
 ## Automation on pull requests
 

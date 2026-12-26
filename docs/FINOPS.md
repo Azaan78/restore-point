@@ -5,16 +5,16 @@ money, what does not, and what keeps the bill small.
 
 ## What costs money and what does not
 
-| Item                          | Where it runs                  | Cost to the author                                                         |
-| ----------------------------- | ------------------------------ | -------------------------------------------------------------------------- |
-| Source code, PRs, Actions     | GitHub (university org)        | Free: public repo, standard runners                                        |
-| Container images              | GitHub Container Registry      | Free for public images                                                     |
-| Local stack (Compose)         | The author's own computer      | Free (electricity only)                                                    |
-| Azure App Service plan B1     | Azure, resource group c4029726 | Billed to the module subscription, not to the author. The module chose B1. |
-| Azure Container Registry      | Not used                       | Avoided on purpose: GHCR does the same job for nothing                     |
-| Azure Database, Log Analytics | Not used                       | Avoided: the cloud copy keeps data in memory (see DEPLOYMENT.md)           |
-| Monitoring and logging        | Prometheus, Grafana, Loki      | Free, open source, run locally                                             |
-| Security scanning             | Trivy, ESLint, Dependabot      | Free. CodeQL was blocked (see TOOLS.md)                                    |
+| Item                          | Where it runs                  | Cost to the author                                                                  |
+| ----------------------------- | ------------------------------ | ----------------------------------------------------------------------------------- |
+| Source code, PRs, Actions     | GitHub (university org)        | Free: public repo, standard runners                                                 |
+| Container images              | GitHub Container Registry      | Free for public images                                                              |
+| Local stack (Compose)         | The author's own computer      | Free (electricity only)                                                             |
+| Azure App Service plan B1     | Azure, resource group c4029726 | Billed to the module subscription, not to the author. The module chose B1.          |
+| Azure Container Registry      | Not used                       | Avoided on purpose: GHCR does the same job for nothing                              |
+| Azure Database, Log Analytics | Not used                       | Avoided: the cloud copy keeps data in a file on the plan's disk (see DEPLOYMENT.md) |
+| Monitoring and logging        | Prometheus, Grafana, Loki      | Free, open source, run locally                                                      |
+| Security scanning             | Trivy, ESLint, Dependabot      | Free. CodeQL was blocked (see TOOLS.md)                                             |
 
 The only paid resource is the App Service plan, and it is the one the module
 provides. Everything else was picked because it is free.
@@ -27,8 +27,8 @@ provides. Everything else was picked because it is free.
 - **Registry on GHCR, not ACR.** ACR has a monthly charge per registry. GHCR
   has none for public images.
 - **No managed database in the cloud.** A managed PostgreSQL server is billed
-  while it exists. The cloud demo uses the in-memory store, and the trade-off
-  is written down. PostgreSQL is used and tested in Compose and in CI.
+  while it exists. The cloud demo keeps its data in a file on the disk the plan
+  already includes, so it costs nothing extra, and the trade-off is written down. PostgreSQL is used and tested in Compose and in CI.
 - **CI is cheap by design.** Jobs cache npm downloads, the end-to-end job has
   a 15 minute timeout, and a concurrency group makes two deployments queue
   instead of racing. Public repos get standard runner minutes free.
