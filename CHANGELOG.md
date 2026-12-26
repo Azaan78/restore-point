@@ -2,6 +2,16 @@
 
 Each entry is one pull request. Dates are the real dates the work was merged.
 
+## 26 December 2026
+
+- PR #13: `express-rate-limit` 7 to 8 (Dependabot), after CI passed on the rebased branch.
+- PR #76: lint runs with `--max-warnings 0`; one reasoned override for `web/js/shop.js`.
+- PR #75: pull request title check, automatic labels, release note categories and conventional Dependabot titles.
+- PR #74: demo checkout from the bag, posting to `/api/orders`. 10 unit tests.
+- PR #73: the API image also serves the storefront, so the Azure app shows the site.
+- PR #72: orders and stock are kept in a file on Azure and survive a restart.
+- Documentation for the above (issue #78).
+
 ## 25 December 2026
 
 - PR #66: documentation for the new front end (this changelog, decisions 22 to 24, architecture, security, README and branch list).
