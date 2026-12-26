@@ -8,10 +8,16 @@ const { StockError, OrderStateError } = require('../errors');
  * In-memory data store with the same interface as the PostgreSQL one. Used by tests and
  * by the cloud demo, which has no database. Each store gets its own copy of the catalogue,
  * so stock changes in one store never leak into another.
+ *
+ * `initial` starts the store from saved state, and `onChange` is called after every change
+ * with the whole state, which is how the file-backed store saves it.
  */
-function createMemoryRepo() {
-  const catalogue = products.map((p) => ({ ...p }));
-  const orders = [];
+function createMemoryRepo({ initial, onChange } = {}) {
+  const catalogue = initial ? initial.catalogue : products.map((p) => ({ ...p }));
+  const orders = initial ? initial.orders : [];
+  const changed = () => {
+    if (onChange) onChange({ catalogue, orders });
+  };
 
   const copyOrder = (o) => ({ ...o, items: o.items.map((i) => ({ ...i })) });
 
@@ -33,6 +39,7 @@ function createMemoryRepo() {
       const p = catalogue.find((x) => x.id === id);
       if (!p) return null;
       p.stock = stock;
+      changed();
       return { ...p };
     },
     async listOrders({ limit = 20 } = {}) {
@@ -60,6 +67,7 @@ function createMemoryRepo() {
       }
       const order = { id: orders.length + 1, items, totalPence: total, status: 'placed' };
       orders.push(order);
+      changed();
       return copyOrder(order);
     },
     async cancelOrder(id) {
@@ -70,6 +78,7 @@ function createMemoryRepo() {
         catalogue.find((x) => x.id === item.productId).stock += item.quantity;
       }
       order.status = 'cancelled';
+      changed();
       return copyOrder(order);
     },
     async close() {},
