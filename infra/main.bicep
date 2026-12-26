@@ -37,6 +37,9 @@ resource app 'Microsoft.Web/sites@2024-04-01' = {
       appSettings: [
         { name: 'WEBSITES_PORT', value: '8080' }
         { name: 'DOCKER_ENABLE_CI', value: 'false' }
+        // Keep the /home disk across restarts and deploys, and store orders there.
+        { name: 'WEBSITES_ENABLE_APP_SERVICE_STORAGE', value: 'true' }
+        { name: 'DATA_FILE', value: '/home/data/store.json' }
       ]
     }
   }
