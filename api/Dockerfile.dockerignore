@@ -1,0 +1,12 @@
+# Read when building with the repository root as the context (api/Dockerfile.dockerignore).
+.git
+.github
+**/node_modules
+npm-debug.log
+api/test
+web/test
+docs
+infra
+imgs
+loadtest
+monitoring

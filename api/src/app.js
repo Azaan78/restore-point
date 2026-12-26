@@ -7,6 +7,7 @@ const { createMetrics } = require('./metrics');
 const { createLogger, requestLogger } = require('./logger');
 const { StockError, OrderStateError } = require('./errors');
 const { requireApiKey } = require('./auth');
+const { createWebRouter } = require('./web');
 
 /**
  * Build the Express application.
@@ -20,12 +21,25 @@ function createApp({
   rateLimitPerMinute = 300,
   logger = createLogger(),
   adminApiKey = process.env.ADMIN_API_KEY,
+  webDir = process.env.WEB_DIR,
 }) {
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', 1); // one proxy (nginx) in front, so req.ip is the real client
   app.use(requestLogger(logger)); // first, so even requests rejected by later middleware are logged
-  app.use(helmet());
+  app.use(
+    helmet({
+      // The defaults, plus what the storefront needs: it draws its scene on a canvas
+      // (images and workers from blob: URLs) and plays music from its own files.
+      contentSecurityPolicy: {
+        directives: {
+          'img-src': ["'self'", 'data:', 'blob:'],
+          'media-src': ["'self'", 'blob:'],
+          'worker-src': ["'self'", 'blob:'],
+        },
+      },
+    }),
+  );
   app.use(express.json({ limit: '10kb' }));
 
   const metrics = createMetrics();
@@ -191,6 +205,9 @@ function createApp({
       next(err);
     }
   });
+
+  // The storefront, when this process is the only thing in front of the browser.
+  if (webDir) app.use(createWebRouter(webDir));
 
   app.use((req, res) => {
     res.status(404).json({ error: 'not found' });

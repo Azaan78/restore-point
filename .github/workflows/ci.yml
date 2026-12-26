@@ -133,4 +133,4 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Build image (not published)
-        run: docker build --tag restore-point-api:ci ./api
+        run: docker build --file api/Dockerfile --tag restore-point-api:ci .

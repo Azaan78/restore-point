@@ -20,7 +20,9 @@ services:
   # Runs the SQL files in db/migrations that the database has not seen yet, then exits.
   # The API replicas wait for it, so they never start against an old schema.
   migrate:
-    build: ./api
+    build:
+      context: .
+      dockerfile: api/Dockerfile
     command: ['node', 'migrate.js']
     environment:
       DATABASE_URL: postgres://restore:${POSTGRES_PASSWORD:-restore_dev_only}@db:5432/restorepoint
@@ -33,7 +35,9 @@ services:
     restart: 'no'
 
   api:
-    build: ./api
+    build:
+      context: .
+      dockerfile: api/Dockerfile
     environment:
       DATABASE_URL: postgres://restore:${POSTGRES_PASSWORD:-restore_dev_only}@db:5432/restorepoint
       PORT: '8080'

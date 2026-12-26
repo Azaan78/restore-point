@@ -12,6 +12,7 @@ on:
     branches: [main]
     paths:
       - 'api/**'
+      - 'web/**'
       - 'infra/**'
       - '.github/workflows/0[1-5]-*.yml'
   workflow_dispatch:
