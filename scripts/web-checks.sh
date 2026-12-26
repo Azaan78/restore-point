@@ -29,7 +29,7 @@ case "$page" in
   *) fail "the page does not look like the Restore Point site" ;;
 esac
 
-for path in css/site.css css/shop.css js/assets.js js/scene.bundle.js js/shop.js js/catalogue-api.js; do
+for path in css/site.css css/shop.css js/assets.js js/scene.bundle.js js/shop.js js/catalogue-api.js js/checkout-api.js; do
   [ "$(code "$BASE/$path")" = "200" ] || fail "/$path did not answer 200"
 done
 echo "ok: stylesheets and scripts answer"
