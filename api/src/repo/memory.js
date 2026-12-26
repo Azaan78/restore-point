@@ -15,6 +15,7 @@ const { StockError, OrderStateError } = require('../errors');
 function createMemoryRepo({ initial, onChange } = {}) {
   const catalogue = initial ? initial.catalogue : products.map((p) => ({ ...p }));
   const orders = initial ? initial.orders : [];
+
   const changed = () => {
     if (onChange) onChange({ catalogue, orders });
   };
@@ -55,6 +56,7 @@ function createMemoryRepo({ initial, onChange } = {}) {
     async createOrder(rawItems) {
       const items = mergeLines(rawItems);
       let total = 0;
+
       // Check everything first, so a failed order changes nothing.
       for (const item of items) {
         const p = catalogue.find((x) => x.id === item.productId);
@@ -62,9 +64,11 @@ function createMemoryRepo({ initial, onChange } = {}) {
         if (p.stock < item.quantity) throw new StockError(item.productId);
         total += p.pricePence * item.quantity;
       }
+
       for (const item of items) {
         catalogue.find((x) => x.id === item.productId).stock -= item.quantity;
       }
+
       const order = { id: orders.length + 1, items, totalPence: total, status: 'placed' };
       orders.push(order);
       changed();
@@ -74,9 +78,11 @@ function createMemoryRepo({ initial, onChange } = {}) {
       const order = orders.find((o) => o.id === id);
       if (!order) return null;
       if (order.status !== 'placed') throw new OrderStateError(order.status);
+
       for (const item of order.items) {
         catalogue.find((x) => x.id === item.productId).stock += item.quantity;
       }
+
       order.status = 'cancelled';
       changed();
       return copyOrder(order);

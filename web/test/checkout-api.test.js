@@ -17,7 +17,8 @@ const plain = (value) => JSON.parse(JSON.stringify(value));
 const prods = [
   { id: 'SU1', apiId: 28, price: 28 },
   { id: 'SU2', apiId: 29, price: 36.5 },
-  { id: 'SU3', price: 10 }, // no API match
+  // no API match
+  { id: 'SU3', price: 10 },
 ];
 
 test('money formats pence as pounds', () => {
@@ -30,11 +31,14 @@ test('prices lines by the API id and adds up the total in pence', () => {
     { id: 'SU1', qty: 2 },
     { id: 'SU2', qty: 1 },
   ];
+
   const result = priceLines(lines, prods);
+
   assert.deepEqual(plain(result.items), [
     { productId: 28, quantity: 2 },
     { productId: 29, quantity: 1 },
   ]);
+
   assert.equal(result.totalPence, 2 * 2800 + 3650);
   assert.deepEqual(plain(result.unmatched), []);
 });
@@ -48,6 +52,7 @@ test('leaves out lines the API does not know and reports them', () => {
     ],
     prods,
   );
+
   assert.deepEqual(plain(result.items), [{ productId: 28, quantity: 1 }]);
   assert.deepEqual(plain(result.unmatched), ['SU3', 'NOPE']);
 });
@@ -72,10 +77,12 @@ test('describes each answer the API can give', () => {
 
 test('posts the items as JSON and reports a 201 as ok', async () => {
   let seen;
+
   const result = await submitOrder([{ productId: 28, quantity: 2 }], async (url, init) => {
     seen = { url, init };
     return { status: 201, json: async () => ({ id: 3, totalPence: 5600 }) };
   });
+
   assert.equal(seen.url, '/api/orders');
   assert.equal(seen.init.method, 'POST');
   assert.equal(seen.init.headers['content-type'], 'application/json');
@@ -89,6 +96,7 @@ test('a sold-out answer is not ok and keeps the bag', async () => {
     status: 409,
     json: async () => ({ error: 'not enough stock' }),
   }));
+
   assert.equal(result.ok, false);
   assert.equal(result.status, 409);
   assert.match(result.message, /sold out/);
@@ -101,6 +109,7 @@ test('an answer that is not JSON still gives a message', async () => {
       throw new Error('not json');
     },
   }));
+
   assert.equal(result.ok, false);
   assert.match(result.message, /could not be placed/);
 });
@@ -109,6 +118,7 @@ test('a network failure never throws', async () => {
   const result = await submitOrder([], async () => {
     throw new Error('offline');
   });
+
   assert.equal(result.ok, false);
   assert.equal(result.status, 0);
   assert.match(result.message, /Could not reach the shop/);

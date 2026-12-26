@@ -20,10 +20,12 @@ function recordingLogger() {
 describe('file-backed data store', () => {
   let dir;
   let file;
+
   beforeEach(() => {
     dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rp-file-'));
     file = path.join(dir, 'data', 'store.json');
   });
+
   afterEach(() => fs.rmSync(dir, { recursive: true, force: true }));
 
   test('creates the folder and writes the seed state on first start', async () => {

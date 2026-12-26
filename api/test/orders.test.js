@@ -9,17 +9,21 @@ const { createMemoryRepo } = require('../src/repo/memory');
 
 async function start(t) {
   const app = createApp({ repo: createMemoryRepo(), instanceId: 'test' });
+
   const server = await new Promise((resolve) => {
     const s = app.listen(0, () => resolve(s));
   });
+
   t.after(() => server.close());
   const base = `http://127.0.0.1:${server.address().port}`;
+
   const post = (path, body) =>
     fetch(base + path, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(body),
     });
+
   const stockOf = async (id) => (await (await fetch(`${base}/api/products/${id}`)).json()).stock;
   return { base, post, stockOf };
 }
@@ -39,6 +43,7 @@ test('placing an order takes stock and the order can be read back', async (t) =>
 
 test('ordering more than is in stock returns 409 and takes nothing', async (t) => {
   const { post, stockOf } = await start(t);
+
   const res = await post('/api/orders', {
     items: [
       { productId: 1, quantity: 1 },
@@ -47,6 +52,7 @@ test('ordering more than is in stock returns 409 and takes nothing', async (t) =
       { productId: 2, quantity: 10 },
     ],
   });
+
   assert.equal(res.status, 409);
   const body = await res.json();
   assert.equal(body.error, 'not enough stock');
@@ -57,14 +63,17 @@ test('ordering more than is in stock returns 409 and takes nothing', async (t) =
 
 test('the last items can be bought exactly, then the product is sold out', async (t) => {
   const { post, stockOf } = await start(t);
+
   assert.equal(
     (await post('/api/orders', { items: [{ productId: 3, quantity: 10 }] })).status,
     201,
   );
+
   assert.equal(
     (await post('/api/orders', { items: [{ productId: 3, quantity: 10 }] })).status,
     201,
   );
+
   assert.equal(await stockOf(3), 0);
   assert.equal((await post('/api/orders', { items: [{ productId: 3, quantity: 1 }] })).status, 409);
 });
@@ -78,9 +87,11 @@ test('reading an order rejects bad ids and unknown orders', async (t) => {
 
 test('cancelling restores stock, and a second cancel is a 409', async (t) => {
   const { post, stockOf } = await start(t);
+
   const placed = await (
     await post('/api/orders', { items: [{ productId: 5, quantity: 6 }] })
   ).json();
+
   assert.equal(await stockOf(5), 14);
 
   const res = await post(`/api/orders/${placed.id}/cancel`, {});

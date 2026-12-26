@@ -34,6 +34,7 @@ const implementations = [
     async () => {},
   ],
 ];
+
 if (process.env.DATABASE_URL) {
   implementations.push([
     'postgres',
@@ -45,10 +46,12 @@ if (process.env.DATABASE_URL) {
 for (const [name, make, prepare] of implementations) {
   describe(`data store contract: ${name}`, () => {
     let repo;
+
     before(async () => {
       await prepare();
       repo = make();
     });
+
     after(() => repo.close());
 
     test('answers a readiness ping', async () => {
@@ -81,6 +84,7 @@ for (const [name, make, prepare] of implementations) {
       assert.equal(new Set(withSku.map((p) => p.sku)).size, withSku.length);
       assert.equal(got.length - withSku.length, 7);
     });
+
     test('gets one product, or null when it does not exist', async () => {
       assert.deepEqual(await repo.getProduct(products[0].id), products[0]);
       assert.equal(await repo.getProduct(999999), null);
@@ -88,10 +92,12 @@ for (const [name, make, prepare] of implementations) {
 
     test('creates an order and totals it in pence', async () => {
       const [a, b] = products;
+
       const order = await repo.createOrder([
         { productId: a.id, quantity: 2 },
         { productId: b.id, quantity: 1 },
       ]);
+
       assert.ok(order.id > 0);
       assert.equal(order.totalPence, a.pricePence * 2 + b.pricePence);
       assert.equal(order.status, 'placed');
@@ -99,10 +105,12 @@ for (const [name, make, prepare] of implementations) {
 
     test('merges repeated lines for the same product into one', async () => {
       const a = products[0];
+
       const order = await repo.createOrder([
         { productId: a.id, quantity: 1 },
         { productId: a.id, quantity: 2 },
       ]);
+
       assert.deepEqual(order.items, [{ productId: a.id, quantity: 3 }]);
       assert.equal(order.totalPence, a.pricePence * 3);
     });
@@ -112,6 +120,7 @@ for (const [name, make, prepare] of implementations) {
         { productId: products[0].id, quantity: 1 },
         { productId: 999999, quantity: 1 },
       ]);
+
       assert.equal(order, null);
     });
 
@@ -126,6 +135,7 @@ for (const [name, make, prepare] of implementations) {
       const [vest, tote] = [products[5], products[6]];
       const vestBefore = (await repo.getProduct(vest.id)).stock;
       const toteBefore = (await repo.getProduct(tote.id)).stock;
+
       await assert.rejects(
         repo.createOrder([
           { productId: vest.id, quantity: 1 },
@@ -133,6 +143,7 @@ for (const [name, make, prepare] of implementations) {
         ]),
         (err) => err instanceof StockError && err.productId === tote.id,
       );
+
       assert.equal((await repo.getProduct(vest.id)).stock, vestBefore);
       assert.equal((await repo.getProduct(tote.id)).stock, toteBefore);
     });
@@ -157,6 +168,7 @@ for (const [name, make, prepare] of implementations) {
         repo.cancelOrder(placed.id),
         (err) => err instanceof OrderStateError && err.status === 'cancelled',
       );
+
       assert.equal((await repo.getProduct(top.id)).stock, before);
       assert.equal(await repo.cancelOrder(999999), null);
     });
@@ -174,10 +186,12 @@ for (const [name, make, prepare] of implementations) {
       const first = await repo.createOrder([{ productId: products[1].id, quantity: 1 }]);
       const second = await repo.createOrder([{ productId: products[1].id, quantity: 1 }]);
       const listed = await repo.listOrders({ limit: 2 });
+
       assert.deepEqual(
         listed.map((o) => o.id),
         [second.id, first.id],
       );
+
       assert.deepEqual(Object.keys(listed[0]).sort(), ['id', 'status', 'totalPence']);
       assert.equal((await repo.listOrders({ limit: 1 })).length, 1);
     });
@@ -187,10 +201,12 @@ for (const [name, make, prepare] of implementations) {
 if (process.env.DATABASE_URL) {
   describe('PostgreSQL specifics', () => {
     let pool;
+
     before(async () => {
       pool = new Pool({ connectionString: process.env.DATABASE_URL });
       await pool.query('UPDATE products SET stock = 20');
     });
+
     after(() => pool.end());
 
     const count = async () => (await pool.query('SELECT count(*)::int AS n FROM orders')).rows[0].n;
@@ -198,10 +214,12 @@ if (process.env.DATABASE_URL) {
     test('a rejected order leaves nothing behind', async () => {
       const repo = createPostgresRepo(process.env.DATABASE_URL);
       const before = await count();
+
       await repo.createOrder([
         { productId: products[0].id, quantity: 1 },
         { productId: 999999, quantity: 1 },
       ]);
+
       assert.equal(await count(), before);
       await repo.close();
     });
@@ -209,10 +227,12 @@ if (process.env.DATABASE_URL) {
     test('an order that runs out of stock leaves no order row behind', async () => {
       const repo = createPostgresRepo(process.env.DATABASE_URL);
       const before = await count();
+
       await assert.rejects(
         repo.createOrder([{ productId: products[6].id, quantity: 1000 }]),
         StockError,
       );
+
       assert.equal(await count(), before);
       await repo.close();
     });
@@ -225,6 +245,7 @@ if (process.env.DATABASE_URL) {
       const results = await Promise.allSettled(
         Array.from({ length: 12 }, () => repo.createOrder([{ productId: cap, quantity: 1 }])),
       );
+
       const won = results.filter((r) => r.status === 'fulfilled');
       const lost = results.filter((r) => r.status === 'rejected');
       assert.equal(won.length, 5);

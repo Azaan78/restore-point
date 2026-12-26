@@ -8,6 +8,7 @@
  * the files to web/a/ and restore the SKU -> file mapping here.
  */
 window.__CAST = { male: 'a/21b6c1f22f93.webp', female: 'a/f657360f8326.webp' };
+
 window.__RM = {
   rv: 'a/04a4ef0057be.jpg',
   dv: 'a/a200b484f6af.jpg',
@@ -16,6 +17,7 @@ window.__RM = {
   zv: 'a/9ccca21a94fb.jpg',
   av: 'a/ecc4983ae3ac.jpg',
 };
+
 window.__MDL = {
   SU00025224: 'a/ff1550238cf6.webp',
   SU00087633: 'a/eb628cbc994e.webp',
@@ -51,4 +53,5 @@ window.__MDL = {
   SUMECOJ00582: 'a/942dc8942602.webp',
   SUJEWNP01060: 'a/75323ed4c64e.webp',
 };
+
 window.__SUP = {};

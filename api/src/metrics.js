@@ -17,6 +17,7 @@ function createMetrics() {
     labelNames: ['method', 'route', 'status'],
     registers: [register],
   });
+
   const duration = new client.Histogram({
     name: 'http_request_duration_seconds',
     help: 'HTTP request latency in seconds',
@@ -27,12 +28,14 @@ function createMetrics() {
 
   function middleware(req, res, next) {
     const end = duration.startTimer();
+
     res.on('finish', () => {
       const route = req.route ? req.baseUrl + req.route.path : 'unmatched';
       const labels = { method: req.method, route, status: res.statusCode };
       requests.inc(labels);
       end(labels);
     });
+
     next();
   }
 

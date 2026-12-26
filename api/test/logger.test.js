@@ -13,13 +13,17 @@ let base;
 before(async () => {
   const logger = createLogger((line) => lines.push(JSON.parse(line)));
   const repo = createMemoryRepo();
+
   repo.listWorlds = async () => {
     throw new Error('database exploded');
   };
+
   const app = createApp({ repo, logger });
+
   await new Promise((resolve) => {
     server = app.listen(0, resolve);
   });
+
   base = `http://127.0.0.1:${server.address().port}`;
 });
 
@@ -54,9 +58,11 @@ test('returns the request id in a header and logs the same id', async () => {
 
 test('reuses a well-formed request id from the caller', async () => {
   lines.length = 0;
+
   const res = await fetch(`${base}/api/products/1`, {
     headers: { 'x-request-id': 'abc12345-trace' },
   });
+
   await settle();
   assert.equal(res.headers.get('x-request-id'), 'abc12345-trace');
   assert.equal(lastLine().requestId, 'abc12345-trace');
@@ -64,9 +70,11 @@ test('reuses a well-formed request id from the caller', async () => {
 
 test('replaces a request id that does not look like an id', async () => {
   lines.length = 0;
+
   const res = await fetch(`${base}/api/products/1`, {
     headers: { 'x-request-id': 'bad id with spaces and "quotes"' },
   });
+
   await settle();
   assert.notEqual(res.headers.get('x-request-id'), 'bad id with spaces and "quotes"');
   assert.match(lastLine().requestId, /^[0-9a-f-]{36}$/);

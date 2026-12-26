@@ -1,3 +1,4 @@
+// Lookbook picture for each gallery room
 window.__galImg = {
   aqua: 'a/8d5ced33eae5.jpg',
   lounge: 'a/1268532f99ea.jpg',
@@ -6,6 +7,7 @@ window.__galImg = {
   forest: 'a/a5ea318f4f9b.jpg',
   coast: 'a/7cae7f104a76.jpg',
 };
+
 /* Version B add-on: in-room shop drawer. Reads window.__rp / window.__pz from the main bundle. */
 (() => {
   const $ = (s) => document.querySelector(s);
@@ -14,11 +16,14 @@ window.__galImg = {
   const prods = () => RP().prods || [];
   const stn = () => RP().stn || {};
   const nameOf = (id) => (studios().find((s) => s.id === id) || {}).name || stn()[id] || id;
+
   const esc = (s) =>
     String(s).replace(
       /[&<>"]/g,
       (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c],
     );
+
+  // Shop drawer: the elements and filter choices it keeps between renders
   let tab,
     dw,
     body,
@@ -32,6 +37,7 @@ window.__galImg = {
     fSize = 'all',
     fSort = 'feat',
     built = false;
+
   /* shared helpers (also used by features.js / shop.js) */
   const U = (window.__rpU = {
     sizesFor: (cat) =>
@@ -50,16 +56,19 @@ window.__galImg = {
         ['type', 'Type'],
         ['room', 'Room'],
       ];
+
       if (U.hasPrice()) o.push(['plow', 'Price low\u2013high'], ['phigh', 'Price high\u2013low']);
       return o;
     },
     sort(list, m) {
       const a = list.slice(),
         ix = new Map(prods().map((p, i) => [p.id, i]));
+
       const ri = (id) => {
         const i = studios().findIndex((s) => s.id === id);
         return i < 0 ? 99 : i;
       };
+
       const nm = (x, y) => x.name.localeCompare(y.name);
       if (m === 'az') a.sort(nm);
       else if (m === 'za') a.sort((x, y) => -nm(x, y));
@@ -77,6 +86,8 @@ window.__galImg = {
   function build() {
     if (built) return;
     built = true;
+
+    // Build the drawer tab and panel once and add them to the page
     document.body.insertAdjacentHTML(
       'beforeend',
       `
@@ -86,6 +97,7 @@ window.__galImg = {
   <div class="dw-b"><div class="dw-lead"></div><div class="dw-wrap"><div class="dw-t"><b></b><small></small></div><div class="dw-f" hidden></div><div class="dw-g"></div></div></div>
  </section>`,
     );
+
     tab = $('#dw-tab');
     dw = $('#dw');
     hdrB = dw.querySelector('.dw-t b');
@@ -94,8 +106,11 @@ window.__galImg = {
     body = dw.querySelector('.dw-b');
     grid = dw.querySelector('.dw-g');
     tab.addEventListener('click', open);
+
+    // Re-draw the products when the sort or size filter changes
     dw.addEventListener('change', (e) => {
       const t = e.target;
+
       if (t.matches && t.matches('[data-fsort]')) {
         fSort = t.value;
         render();
@@ -104,26 +119,34 @@ window.__galImg = {
         render();
       }
     });
+
     ['wheel', 'touchstart', 'touchmove', 'pointerdown'].forEach((t) =>
       dw.addEventListener(t, (e) => e.stopPropagation(), { passive: true }),
     );
+
+    // One click handler for every control inside the drawer
     dw.addEventListener('click', (e) => {
       if (e.target.closest('[data-dwx]')) {
         close();
         return;
       }
+
       const fr = e.target.closest('[data-fr]');
+
       if (fr) {
         fRoom = fr.dataset.fr;
         render();
         return;
       }
+
       const fc = e.target.closest('[data-fc]');
+
       if (fc) {
         fCat = fc.dataset.fc;
         render();
         return;
       }
+
       if (e.target.closest('[data-fclear]')) {
         fRoom = 'all';
         fCat = 'all';
@@ -132,46 +155,58 @@ window.__galImg = {
         render();
         return;
       }
+
       const nx = e.target.closest('[data-next]');
+
       if (nx) {
         goRoom(nx.dataset.next);
         return;
       }
+
       if (e.target.closest('[data-store]')) {
         goRoom(STORE);
         return;
       }
+
       const p = e.target.closest('[data-pid]');
+
       if (p) {
         const id = p.dataset.pid;
         close();
+
         setTimeout(() => {
           window.__pz && window.__pz.card(id);
         }, 180);
       }
     });
+
     // while open: keys never reach the studio scene; Escape closes the drawer
     addEventListener(
       'keydown',
       (e) => {
         if (!document.body.classList.contains('dw-open')) return;
+
         if (e.key === 'Escape') {
           e.preventDefault();
           e.stopImmediatePropagation();
           close();
           return;
         }
+
         if (e.key === 'Tab') return;
+
         if (e.key === 'Enter' || e.key === ' ') {
           const t = e.target;
           if (t && t.closest && t.closest('#dw')) return;
         }
+
         e.stopImmediatePropagation();
       },
       true,
     );
   }
 
+  // Return the room the visitor is standing in, or null if they are not inside one
   function roomNow() {
     const rp = RP();
     if (!rp.ctx) return null;
@@ -183,12 +218,15 @@ window.__galImg = {
     const s = studios()[x.openIdx - 1] || null;
     return s && count(s.id) ? s : null;
   }
+
   /* placeholder theme tagging: a piece shows in its own room plus any room whose theme list includes its type */
   const STORE = 'space';
   const GALLERY = ['aqua', 'lounge', 'archive', 'desert', 'forest', 'coast'];
+
   function forRoom(id) {
     return id === STORE ? prods() : prods().filter((p) => p.st === id);
   }
+
   function count(id) {
     return forRoom(id).length;
   }
@@ -199,38 +237,51 @@ window.__galImg = {
     const sv = document.querySelector(`#cl-items .ci[data-p="${p.id}"] svg`);
     return sv ? sv.outerHTML : '';
   }
+
   function tile(p, showRoom) {
     return `<button type="button" class="dw-p" data-pid="${esc(p.id)}"><span class="im">${thumb(p)}</span><b>${esc(p.name)}</b><small>${esc(p.cat || '')}</small>${showRoom ? `<span class="rm">${esc(nameOf(p.st))}</span>` : ''}</button>`;
   }
 
+  // Draw the drawer contents for the current room or for The Store
   function render() {
     if (!cur) return;
     const isStore = cur.id === STORE;
     const bar = dw.querySelector('.dw-tabs');
+
     bar.innerHTML = isStore
       ? '<span class="dw-lab on">The Store &middot; every piece</span>'
       : `<span class="dw-lab on">${esc(cur.name)}</span><button type="button" data-store>The Store &rarr;</button>`;
+
     body.querySelectorAll('.dw-n').forEach((n) => n.remove());
+
     if (!isStore) {
       const mine = forRoom(cur.id);
       hdrB.textContent = cur.name;
+
       hdrS.textContent = mine.length
         ? `${mine.length} piece${mine.length > 1 ? 's' : ''} picked for this room`
         : 'Nothing in this room yet';
+
       filt.hidden = true;
+
       grid.innerHTML = mine.length
         ? mine.map((p) => tile(p, false)).join('')
         : `<div class="dw-e" style="grid-column:1/-1">This room has no pieces in the prototype yet.<br><button type="button" data-store>Browse the whole store</button></div>`;
+
       const list = studios(),
         i = list.findIndex((s) => s.id === cur.id);
+
       let nx = null;
+
       for (let k = 1; k < list.length; k++) {
         const s = list[(i + k) % list.length];
+
         if (s.id !== STORE && count(s.id)) {
           nx = s;
           break;
         }
       }
+
       let h = '<div class="dw-n">';
       if (nx)
         h += `<button type="button" data-next="${nx.id}">Next room: ${esc(nx.name)} &rarr;</button>`;
@@ -239,11 +290,14 @@ window.__galImg = {
     } else {
       hdrB.textContent = 'The Store';
       const all = prods();
+
       const rooms = [...new Set(all.map((p) => p.st))],
         cats = [
           ...new Set(all.filter((p) => fRoom === 'all' || p.st === fRoom).map((p) => p.cat)),
         ].filter(Boolean);
+
       if (fCat !== 'all' && !cats.includes(fCat)) fCat = 'all';
+
       const list = U.sort(
         all.filter(
           (p) =>
@@ -253,38 +307,48 @@ window.__galImg = {
         ),
         fSort,
       );
+
       hdrS.textContent = `${list.length} of ${all.length} pieces`;
       const filtered = fRoom !== 'all' || fCat !== 'all' || fSize !== 'all' || fSort !== 'feat';
       filt.hidden = false;
+
       filt.innerHTML = `<div class="dw-row"><em>Room</em><button type="button" data-fr="all" class="${fRoom === 'all' ? 'on' : ''}">All</button>${rooms.map((r) => `<button type="button" data-fr="${esc(r)}" class="${fRoom === r ? 'on' : ''}">${esc(nameOf(r))}</button>`).join('')}</div><div class="dw-row"><em>Type</em><button type="button" data-fc="all" class="${fCat === 'all' ? 'on' : ''}">All</button>${cats.map((c) => `<button type="button" data-fc="${esc(c)}" class="${fCat === c ? 'on' : ''}">${esc(c)}</button>`).join('')}</div><div class="dw-row dw-sel"><label>Size <select data-fsize><option value="all">All sizes</option>${U.ALLSIZES.map((z) => `<option value="${z}"${fSize === z ? ' selected' : ''}>${z}</option>`).join('')}</select></label><label>Sort <select data-fsort>${U.sortOpts()
         .map(([v, l]) => `<option value="${v}"${fSort === v ? ' selected' : ''}>${l}</option>`)
         .join(
           '',
         )}</select></label>${filtered ? '<button type="button" data-fclear class="clr">Clear filters</button>' : ''}</div>`;
+
       grid.innerHTML = list.length
         ? list.map((p) => tile(p, true)).join('')
         : '<div class="dw-e" style="grid-column:1/-1">Nothing matches those filters.</div>';
     }
   }
+
+  // Mouse wheel: scrolling down in a room slides the shop open
   addEventListener(
     'wheel',
     (e) => {
       const o = document.body.classList.contains('dw-open');
+
       if (!o) {
         if (cur && e.deltaY > 8) {
           e.stopPropagation();
           e.preventDefault();
           open();
         }
+
         return;
       }
+
       if (e.target.closest && e.target.closest('.dw-b') && e.deltaY < -8 && body.scrollTop <= 0) {
         close();
       }
     },
     { capture: true, passive: false },
   );
+
   let ty = null;
+
   addEventListener(
     'touchstart',
     (e) => {
@@ -292,12 +356,15 @@ window.__galImg = {
     },
     { capture: true, passive: true },
   );
+
+  // Touch screens: swiping up in a room does the same job
   addEventListener(
     'touchmove',
     (e) => {
       if (ty === null || !cur) return;
       const d = ty - e.touches[0].clientY;
       const o = document.body.classList.contains('dw-open');
+
       if (!o && d > 40) {
         ty = null;
         open();
@@ -308,6 +375,8 @@ window.__galImg = {
     },
     { capture: true, passive: true },
   );
+
+  // Open the drawer with all filters reset
   function open() {
     if (!cur) return;
     fRoom = 'all';
@@ -321,24 +390,32 @@ window.__galImg = {
     dw.setAttribute('aria-hidden', 'false');
     tab.setAttribute('aria-expanded', 'true');
   }
+
   function close() {
     document.body.classList.remove('dw-open');
+
     if (dw) {
       dw.setAttribute('aria-hidden', 'true');
       tab.setAttribute('aria-expanded', 'false');
     }
   }
+
   function key(k) {
     window.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
   }
+
+  // Leave the drawer and travel to another room
   function goRoom(id) {
     close();
+
     if (GALLERY.includes(id)) {
       window.__galUntil = performance.now() + 3500;
       document.body.classList.add('dw-gal');
     }
+
     window.__setJr &&
       window.__setJr(GALLERY.includes(id) ? studios().length : studios().length - GALLERY.length);
+
     const i = studios().findIndex((s) => s.id === id);
     if (i < 0) return;
     window.__setYe && window.__setYe(i + 1);
@@ -346,6 +423,7 @@ window.__galImg = {
     const a = $(`#list a[data-go="${i + 1}"]`);
     a && a.click();
     const t0 = performance.now();
+
     const step = () => {
       const x = RP().ctx && RP().ctx();
       if (x && x.openIdx === i + 1 && x.entered) return;
@@ -354,47 +432,64 @@ window.__galImg = {
         key('Enter');
       setTimeout(step, 400);
     };
+
     setTimeout(step, 600);
   }
 
+  // Keep the drawer, tabs and Lookbook in step with the 3D scene
   setInterval(() => {
     build();
+
+    // Highlight the current room in the studio list
     {
       const x = RP().ctx && RP().ctx();
+
       const sid =
         x && x.live && x.openIdx && x.entered ? (studios()[x.openIdx - 1] || {}).id : null;
+
       document.querySelectorAll('.inner').forEach((n) => {
         const b = n.querySelector('[data-open]');
         n.classList.toggle('dw-cur', !!sid && !!b && b.dataset.open === sid);
       });
     }
+
+    // Reset the scroll position after leaving a gallery room
     {
       const x = RP().ctx && RP().ctx();
       const oi = (x && x.openIdx) || 0;
       const n = studios().length - GALLERY.length;
+
       if (window.__gOn && x && !x.entered) {
         window.__gOn = false;
         window.__setJr && window.__setJr(n);
         const a = $('#list a[data-go="' + n + '"]');
         a && a.click();
       }
+
       if (oi > n && x && x.entered) window.__gOn = true;
     }
+
+    // Track gallery rooms and open the Lookbook when its room is reached
     {
       const x = RP().ctx && RP().ctx();
+
       const en = !!(
         x &&
         x.live &&
         x.openIdx &&
         (x.entered || document.body.classList.contains('inroom'))
       );
+
       const sid = en ? (studios()[x.openIdx - 1] || {}).id : null;
+
       document.body.classList.toggle(
         'dw-gal',
         (!!x && x.openIdx > studios().length - GALLERY.length) ||
           performance.now() < (window.__galUntil || 0),
       );
+
       const pg = !!document.querySelector('#studio.open[data-style="lookbook"]');
+
       if (
         (pg || sid === 'lookbook') &&
         !document.body.classList.contains('lb-open') &&
@@ -408,12 +503,17 @@ window.__galImg = {
             new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
           );
       }
+
       if (!en && !pg) window.__lbSeen = false;
     }
+
+    // Fill the Lookbook tile with room thumbnails the first time it appears
     {
       const bg = $('#s-lookbook .bg');
+
       if (bg && !bg.querySelector('.lbm') && window.__galImg && window.__lbSoon) {
         const g = window.__galImg;
+
         const nm = {
           aqua: 'Aquarium',
           lounge: 'Social Lounge',
@@ -422,6 +522,7 @@ window.__galImg = {
           forest: 'Forest Window',
           coast: 'Coastal Window',
         };
+
         const live = ['aqua', 'lounge', 'archive', 'desert', 'forest', 'coast']
           .map(
             (k) =>
@@ -436,9 +537,11 @@ window.__galImg = {
               '<small>Step inside</small></em></i>',
           )
           .join('');
+
         const soon = window.__lbSoon
           .map((x) => '<i class="s"><em>' + x[0] + '<small>Coming soon</small></em></i>')
           .join('');
+
         bg.innerHTML =
           '<div class="lbm"><div class="lbm-h"><b>Lookbook</b><span class="on" role="button" data-lbt="rooms">Rooms</span><span role="button" data-lbt="models">Models</span></div><div class="lbm-pane" data-p="rooms"><div class="lbm-g">' +
           live +
@@ -446,22 +549,28 @@ window.__galImg = {
           '</div></div><div class="lbm-pane" data-p="models" hidden><div class="lbm-g"><i class="s"><em>Outfit shots<small>Coming soon</small></em></i></div></div></div>';
       }
     }
+
+    // Update the drawer tab when the visitor changes room
     const r = roomNow();
+
     if (r !== cur) {
       cur = r;
       if (!r) close();
       else if (document.body.classList.contains('dw-open')) render();
     }
+
     if (r) {
       const n = count(r.id);
       tab.querySelector('span').textContent = n ? `Scroll to shop \u00b7 ${n}` : 'Browse the shop';
       tab.classList.add('show');
     } else tab.classList.remove('show');
   }, 250);
+
   /* one chat button; Jay and Mia appear on hover */
   (function () {
     let fab, t;
     const cw = () => $('#cw');
+
     const fan = (on) => {
       const c = cw();
       if (!c) return;
@@ -469,6 +578,7 @@ window.__galImg = {
       if (on) c.classList.add('fan');
       else t = setTimeout(() => c.classList.remove('fan'), 500);
     };
+
     const iv = setInterval(() => {
       const c = cw();
       if (!c || fab) return;
@@ -476,8 +586,10 @@ window.__galImg = {
       fab.id = 'cw-fab';
       fab.type = 'button';
       fab.setAttribute('aria-label', 'Chat with Jay or Mia');
+
       fab.innerHTML =
         '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>';
+
       c.after(fab);
       fab.addEventListener('pointerenter', () => fan(true));
       fab.addEventListener('click', () => fan(!c.classList.contains('fan')));
@@ -492,14 +604,18 @@ window.__galImg = {
   /* retag each room intro so chips match the grid; Space Station becomes the all-products store */
   setInterval(() => {
     if (!prods().length) return;
+
     document.querySelectorAll('.inner [data-open]').forEach((btn) => {
       const inner = btn.closest('.inner'),
         id = btn.dataset.open;
+
       if (!inner || inner.dataset.dwt) return;
       inner.dataset.dwt = '1';
+
       const ul = inner.querySelector('.cats'),
         bl = inner.querySelector('.blurb'),
         ey = inner.querySelector('.eyebrow');
+
       if (id === STORE) {
         if (ey)
           ey.innerHTML = ey.innerHTML.replace(
@@ -532,6 +648,7 @@ window.__galImg = {
             /\/ \d+/,
             '/ 0' + (studios().length - GALLERY.length),
           );
+
         const cats = [
           ...new Set(
             forRoom(id)
@@ -539,6 +656,7 @@ window.__galImg = {
               .filter(Boolean),
           ),
         ].slice(0, 4);
+
         if (cats.length) ul.innerHTML = cats.map((c) => '<li>' + esc(c) + '</li>').join('');
       }
     });
@@ -547,16 +665,21 @@ window.__galImg = {
   /* Closet: signed-in only; no real orders yet, so it shows an empty state */
   (function () {
     let el;
+
     function build() {
       if (el) return;
+
       document.body.insertAdjacentHTML(
         'beforeend',
         '<div id="cl-empty" aria-hidden="true"><div class="ce-card"><h2>Your closet</h2><p>Everything you buy lives here, with your order history. You haven\u2019t bought anything yet.</p><div class="ce-b"><button type="button" data-ce="store">Browse the store</button><button type="button" class="g" data-ce="x">Close</button></div></div></div>',
       );
+
       el = document.getElementById('cl-empty');
+
       ['wheel', 'pointerdown', 'keydown'].forEach((t) =>
         el.addEventListener(t, (e) => e.stopPropagation(), { passive: true }),
       );
+
       el.addEventListener('click', (e) => {
         const b = e.target.closest('[data-ce]');
         if (!b) return;
@@ -565,10 +688,13 @@ window.__galImg = {
         if (b.dataset.ce === 'store') setTimeout(() => goRoom(STORE), 700);
       });
     }
+
     setInterval(() => {
       build();
+
       const on =
         document.body.classList.contains('clo') && document.body.classList.contains('has-acct');
+
       el.classList.toggle('on', on);
       el.setAttribute('aria-hidden', on ? 'false' : 'true');
     }, 200);
@@ -579,40 +705,55 @@ window.__galImg = {
     let el;
     const SOON = [];
     window.__lbSoon = SOON;
+
+    // Build the full-screen Lookbook overlay
     function build() {
       if (el) return;
       const img = window.__galImg || {};
+
       const rooms = GALLERY.map((id) => {
         const s = studios().find((x) => x.id === id);
         if (!s) return '';
         return `<button type="button" class="lb-t" data-lbroom="${id}"><span class="lb-im">${img[id] ? `<img alt="" src="${img[id]}">` : ''}</span><b>${esc(s.name)}</b><small>${esc(s.blurb || '')}</small><i>Step inside</i></button>`;
       }).join('');
+
       const soon = SOON.map(
         ([n, t]) =>
           `<div class="lb-t soon"><span class="lb-im"></span><b>${esc(n)}</b><small>${esc(t)}</small><i>Coming soon</i></div>`,
       ).join('');
+
       document.body.insertAdjacentHTML(
         'beforeend',
         `<section id="lb" role="dialog" aria-label="Lookbook" aria-hidden="true"><div class="lb-bar"><b>Lookbook</b><div class="lb-tabs"><button type="button" class="on" data-lbtab="rooms">Rooms</button><button type="button" data-lbtab="models">Models</button></div><button type="button" class="lb-x" data-lbx aria-label="Close">&times;</button></div><div class="lb-b"><div class="lb-pane" data-pane="rooms"><p class="lb-lead">Scenes to explore. No shop in these rooms yet. Pieces live in the shopping rooms and The Store.</p><div class="lb-g">${rooms}${soon}</div></div><div class="lb-pane" data-pane="models" hidden><p class="lb-lead">Outfits on Jay, Mia and the rest of the crew, with every piece tappable. Coming soon.</p><div class="lb-g"><div class="lb-t soon"><span class="lb-im"></span><b>Outfit shots</b><small>Characters wearing real pieces from the shop</small><i>Coming soon</i></div></div></div></div></section>`,
       );
+
       el = document.getElementById('lb');
+
       ['wheel', 'touchstart', 'touchmove', 'pointerdown'].forEach((t) =>
         el.addEventListener(t, (e) => e.stopPropagation(), { passive: true }),
       );
+
+      // Clicks inside the Lookbook: close, switch tab or enter a room
       el.addEventListener('click', (e) => {
         if (e.target.closest('[data-lbx]')) {
           shut();
           return;
         }
+
         const t = e.target.closest('[data-lbtab]');
+
         if (t) {
           el.querySelectorAll('[data-lbtab]').forEach((b) => b.classList.toggle('on', b === t));
+
           el.querySelectorAll('.lb-pane').forEach(
             (p) => (p.hidden = p.dataset.pane !== t.dataset.lbtab),
           );
+
           return;
         }
+
         const r = e.target.closest('[data-lbroom]');
+
         if (r) {
           const id = r.dataset.lbroom;
           const inLb = lbRoom();
@@ -620,13 +761,17 @@ window.__galImg = {
           setTimeout(() => goRoom(id), inLb ? 2200 : 250);
         }
       });
+
+      // Keyboard controls for opening and leaving the Lookbook
       addEventListener(
         'keydown',
         (e) => {
           if (document.body.classList.contains('mdl-open')) return;
+
           if (!document.body.classList.contains('lb-open')) {
             const x = RP().ctx && RP().ctx();
             const li = studios().findIndex((s) => s.id === 'lookbook') + 1;
+
             if (
               e.key === 'Enter' &&
               x &&
@@ -641,14 +786,17 @@ window.__galImg = {
               e.preventDefault();
               e.stopImmediatePropagation();
             }
+
             return;
           }
+
           if (e.key === 'Escape') {
             e.preventDefault();
             e.stopImmediatePropagation();
             shut();
             return;
           }
+
           if (e.key === 'Tab') return;
           if (!(e.target && e.target.closest && e.target.closest('#lb')))
             e.stopImmediatePropagation();
@@ -656,7 +804,10 @@ window.__galImg = {
         true,
       );
     }
+
     const lbPage = () => !!document.querySelector('#studio.open[data-style="lookbook"]');
+
+    // True when the visitor is viewing the Lookbook room or page
     const lbRoom = () => {
       if (lbPage()) return true;
       const x = RP().ctx && RP().ctx();
@@ -668,6 +819,8 @@ window.__galImg = {
         (studios()[x.openIdx - 1] || {}).id === 'lookbook'
       );
     };
+
+    // True when the visitor is inside any 3D room
     const sceneRoom = () => {
       const x = RP().ctx && RP().ctx();
       return !!(
@@ -678,6 +831,8 @@ window.__galImg = {
         (studios()[x.openIdx - 1] || {}).id !== 'lookbook'
       );
     };
+
+    // Show the Lookbook overlay
     function show() {
       build();
       close();
@@ -686,6 +841,8 @@ window.__galImg = {
       document.body.classList.add('lb-open');
       el.setAttribute('aria-hidden', 'false');
     }
+
+    // Hide the Lookbook overlay and step back out of its room
     function shut() {
       const was = document.body.classList.contains('lb-open');
       document.body.classList.remove('lb-open');
@@ -700,9 +857,12 @@ window.__galImg = {
             );
         }, 60);
     }
+
+    // Add the Store link to the top navigation once the page is ready
     setInterval(() => {
       if (!el && studios().length && window.__galImg) build();
       const nav = $('#topnav');
+
       if (nav && !nav.querySelector('[data-storenav]')) {
         const c = nav.querySelector('[data-catopen]');
         const a = document.createElement('a');
@@ -711,6 +871,7 @@ window.__galImg = {
         a.textContent = 'The Store';
         c ? c.before(a) : nav.appendChild(a);
       }
+
       if (nav && !nav.querySelector('[data-lookbook]')) {
         const c = nav.querySelector('[data-catopen]');
         const a = document.createElement('a');
@@ -720,34 +881,45 @@ window.__galImg = {
         c ? c.after(a) : nav.appendChild(a);
       }
     }, 400);
+
+    // Handle the Lookbook tabs shown outside the overlay
     document.addEventListener(
       'click',
       (e) => {
         const tb = e.target.closest && e.target.closest('[data-lbt]');
+
         if (tb) {
           e.preventDefault();
           e.stopPropagation();
           const m = tb.closest('.lbm');
           m.querySelectorAll('[data-lbt]').forEach((b) => b.classList.toggle('on', b === tb));
+
           m.querySelectorAll('.lbm-pane').forEach(
             (q) => (q.hidden = q.dataset.p !== tb.dataset.lbt),
           );
+
           return;
         }
+
         const go = e.target.closest && e.target.closest('[data-lbgo]');
+
         if (go) {
           e.preventDefault();
           e.stopPropagation();
           goRoom(go.dataset.lbgo);
           return;
         }
+
         const lbo = e.target.closest && e.target.closest('[data-open="lookbook"]');
+
         if (lbo) {
           e.preventDefault();
           e.stopPropagation();
           return;
         }
+
         const s = e.target.closest && e.target.closest('[data-storenav]');
+
         if (s) {
           e.preventDefault();
           e.stopPropagation();
@@ -755,7 +927,9 @@ window.__galImg = {
           goRoom(STORE);
           return;
         }
+
         const a = e.target.closest && e.target.closest('[data-lookbook]');
+
         if (a) {
           e.preventDefault();
           e.stopPropagation();
@@ -764,8 +938,10 @@ window.__galImg = {
       },
       true,
     );
+
     window.__lb = { show, shut };
   })();
+
   window.__dw = {
     goRoom,
     open,
@@ -777,6 +953,8 @@ window.__galImg = {
 /* Guide tour (spotlight walkthrough) + visual-only account card. Reads window.__rp, window.__dw, window.__chat. */
 (() => {
   const $ = (s) => document.querySelector(s);
+
+  // Local storage that fails quietly in private browsing
   const LS = {
     get(k) {
       try {
@@ -800,21 +978,26 @@ window.__galImg = {
       }
     },
   };
+
   const esc = (s) =>
     String(s).replace(
       /[&<>"]/g,
       (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c],
     );
+
   const G = { jay: { name: 'Jay', acc: '#7fd8ff' }, mia: { name: 'Mia', acc: '#ff8fd0' } };
   let guide = LS.get('rp-guide');
   if (!G[guide]) guide = Math.random() < 0.5 ? 'jay' : 'mia';
+
   const face = (id) => {
     const i = document.querySelector(`#cw .cw-c[data-pick="${id}"] img`);
     return i ? i.src : '';
   };
+
   const faceHTML = (id) => `<span class="tr-face"><img alt="" src="${face(id)}"></span>`;
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const ctx = () => (window.__rp && window.__rp.ctx && window.__rp.ctx()) || {};
+
   const user = () => {
     try {
       return JSON.parse(LS.get('rp-user') || 'null');
@@ -822,10 +1005,12 @@ window.__galImg = {
       return null;
     }
   };
+
   const bootUp = () => {
     const b = $('#boot');
     return b && !b.classList.contains('gone') && !document.body.classList.contains('live');
   };
+
   const goOn = () =>
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
 
@@ -833,8 +1018,12 @@ window.__galImg = {
   let lg,
     toast,
     lgMode = 'in';
+
+  // Build the sign in and create account card
   function buildLogin() {
     if (lg) return;
+
+    // Markup for the account card
     document.body.insertAdjacentHTML(
       'beforeend',
       `
@@ -855,9 +1044,12 @@ window.__galImg = {
   <p class="lg-note">Prototype: accounts aren't connected to a server yet, so nothing is stored beyond this device.</p>
  </div></div><div id="lg-toast" role="status"></div>`,
     );
+
     lg = $('#lg');
     toast = $('#lg-toast');
     const f = lg.querySelector('form');
+
+    // Stop key, pointer and wheel events reaching the scene behind the card
     ['keydown', 'keyup', 'pointerdown', 'pointerup', 'mousedown', 'touchstart', 'wheel'].forEach(
       (t) =>
         lg.addEventListener(
@@ -867,41 +1059,55 @@ window.__galImg = {
               e.preventDefault();
               closeLogin();
             }
+
             e.stopPropagation();
           },
           { passive: t === 'wheel' || t === 'touchstart' },
         ),
     );
+
+    // Clicks on the card: close, switch mode or continue as a guest
     lg.addEventListener('click', (e) => {
       e.stopPropagation();
+
       if (e.target === lg || e.target.closest('[data-lgx]')) {
         closeLogin();
         return;
       }
+
       const m = e.target.closest('[data-m]');
+
       if (m) {
         setMode(m.dataset.m);
         return;
       }
+
       const s = e.target.closest('[data-soc]');
+
       if (s) {
         err(s.dataset.soc + ' sign-in isn\u2019t connected in the prototype yet.');
         return;
       }
+
       if (e.target.closest('[data-guest]')) {
         closeLogin();
         say('Browsing as a guest');
         if (bootUp()) goOn();
       }
     });
+
+    // Check the form before signing in (demo only, nothing is sent to a server)
     f.addEventListener('submit', (e) => {
       e.preventDefault();
+
       const em = f.em.value.trim(),
         pw = f.pw.value,
         nm = f.nm.value.trim();
+
       if (lgMode === 'up' && !nm) return err('Add your first name.');
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return err('That email doesn\u2019t look right.');
       if (pw.length < 6) return err('Password needs at least 6 characters.');
+
       const name =
         lgMode === 'up'
           ? nm
@@ -909,6 +1115,7 @@ window.__galImg = {
               .split('@')[0]
               .replace(/[._-]+/g, ' ')
               .replace(/^./, (c) => c.toUpperCase());
+
       LS.set('rp-user', JSON.stringify({ name, email: em }));
       if (lgMode === 'in' && !pendingTour && !LS.get('rp-seen')) LS.set('rp-seen', 'known');
       f.pw.value = '';
@@ -918,9 +1125,12 @@ window.__galImg = {
       if (bootUp()) goOn();
     });
   }
+
   function err(t) {
     lg.querySelector('.lg-err').textContent = t;
   }
+
+  // Switch the form between sign in and create account
   function setMode(m) {
     lgMode = m;
     const f = lg.querySelector('form');
@@ -930,18 +1140,23 @@ window.__galImg = {
     f.querySelector('.lg-go').textContent = m === 'up' ? 'Create account' : 'Sign in';
     err('');
   }
+
+  // Show the account card and focus the first field
   function openLogin(m) {
     buildLogin();
     setMode(m || 'in');
     lg.classList.add('on');
+
     setTimeout(() => {
       const f = lg.querySelector('form');
       (lgMode === 'up' ? f.nm : f.em).focus();
     }, 60);
   }
+
   function closeLogin() {
     if (lg) lg.classList.remove('on');
   }
+
   function say(t) {
     buildLogin();
     toast.textContent = t;
@@ -949,16 +1164,20 @@ window.__galImg = {
     clearTimeout(say.t);
     say.t = setTimeout(() => toast.classList.remove('on'), 2600);
   }
+
+  // Show the signed-in name, or a sign in link, in the header
   function acct() {
     const tl = $('#tl');
     if (!tl) return;
     let a = $('#acct');
+
     if (!a) {
       a = document.createElement('span');
       a.id = 'acct';
       a.setAttribute('role', 'button');
       a.tabIndex = 0;
       tl.appendChild(a);
+
       const act = () => {
         const u = user();
         if (u) {
@@ -967,10 +1186,12 @@ window.__galImg = {
           say('Signed out');
         } else openLogin('in');
       };
+
       a.addEventListener('click', (e) => {
         e.preventDefault();
         act();
       });
+
       a.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
           e.stopPropagation();
@@ -978,6 +1199,7 @@ window.__galImg = {
         }
       });
     }
+
     document.body.classList.toggle('has-acct', !!user());
     const u = user();
     a.textContent = u ? `Hi, ${u.name} \u00b7 Sign out` : 'Guest \u00b7 Sign in';
@@ -987,13 +1209,17 @@ window.__galImg = {
   function bootLink() {
     const b = $('#boot'),
       p = $('#press');
+
     if (!b || !p || $('#bootlogin')) return;
+
     p.insertAdjacentHTML(
       'afterend',
       '<div id="bootlogin"><button type="button">Sign in or create account</button><span>or press any key to browse as a guest</span></div>',
     );
+
     const w = $('#bootlogin');
     ['pointerdown', 'keydown'].forEach((t) => w.addEventListener(t, (e) => e.stopPropagation()));
+
     w.querySelector('button').addEventListener('click', (e) => {
       e.stopPropagation();
       openLogin('in');
@@ -1006,53 +1232,68 @@ window.__galImg = {
     bg = null,
     asked = false,
     bgDone = false;
+
+  // Offer a guide on the loading screen
   function bootGuide() {
     const b = $('#boot');
+
     if (!bootUp()) {
       asked = false;
       return;
     }
+
     if (asked || !b || !b.classList.contains('showlogo') || !face('jay') || !face('mia')) return;
     asked = true;
     bgDone = false;
+
     {
       const old = $('#bootguide');
       old && old.remove();
     }
+
     const one = (id, side) => {
       const g = G[id];
       return `<div class="bg-c ${side}" data-who="${id}" style="--acc:${g.acc}"><div class="bg-fig"><img alt="" src="${face(id)}"></div>
   <div class="bg-bub" role="dialog" aria-label="${g.name}"><b>${g.name}</b><p>Hey, I\u2019m ${g.name}! Fancy a quick tour?</p>
   <div class="bg-b"><button type="button" class="tr-b" data-q="yes">Yes, show me around</button><button type="button" class="tr-b g" data-q="no">No, I\u2019ll browse</button></div></div></div>`;
     };
+
     b.insertAdjacentHTML(
       'beforeend',
       `<div id="bootguide">${one('jay', 'l')}${one('mia', 'r')}</div>`,
     );
+
     bg = $('#bootguide');
     b.classList.add('qpend');
     ['pointerdown', 'keydown'].forEach((t) => bg.addEventListener(t, (e) => e.stopPropagation()));
+
     bg.addEventListener('click', (e) => {
       const q = e.target.closest('[data-q]');
       if (q) answer(q.dataset.q, q.closest('.bg-c').dataset.who);
     });
+
     setTimeout(() => {
       const y = bg && bg.querySelector(`.bg-c[data-who="${guide}"] [data-q=yes]`);
       y && y.focus({ preventScroll: true });
     }, 700);
   }
+
+  // Record which guide was picked, or that the tour was declined
   function answer(a, who) {
     if (bgDone || !bg) return;
     bgDone = true;
     answered = true;
     who = G[who] ? who : guide;
     const g = G[who];
+
     bg.querySelectorAll('.bg-c').forEach((c) => {
       if (c.dataset.who !== who || (a === 'no' && false)) return;
     });
+
     const mine = bg.querySelector(`.bg-c[data-who="${who}"]`),
       other = bg.querySelector(`.bg-c:not([data-who="${who}"])`),
       bub = mine.querySelector('.bg-bub');
+
     if (a === 'yes') {
       guide = who;
       LS.set('rp-guide', who);
@@ -1064,6 +1305,7 @@ window.__galImg = {
       bub.innerHTML = `<b>${g.name}</b><p>All good. Shout in the chat button if you need me.</p>`;
       other && other.classList.add('gone');
     }
+
     setTimeout(() => {
       const b = $('#boot');
       b && b.classList.remove('qpend');
@@ -1071,6 +1313,7 @@ window.__galImg = {
       setTimeout(() => bg && bg.remove(), 600);
     }, 1500);
   }
+
   // until the question is answered, the logo screen can't be dismissed (Enter means yes)
   ['keydown', 'pointerdown'].forEach((t) =>
     addEventListener(
@@ -1080,10 +1323,12 @@ window.__galImg = {
         if (!b || !b.classList.contains('qpend') || bgDone) return;
         if (e.target.closest && e.target.closest('#bootguide')) return;
         e.stopImmediatePropagation();
+
         if (t === 'keydown' && e.key === 'Enter') {
           answer('yes');
           return;
         }
+
         if (bg) {
           bg.classList.remove('nudge');
           void bg.offsetWidth;
@@ -1102,6 +1347,8 @@ window.__galImg = {
     steps = [],
     running = false,
     busy = false;
+
+  // Screen position of an element, only if it is actually visible
   const rectOf = (sel) => {
     const e = typeof sel === 'function' ? sel() : $(sel);
     if (!e) return null;
@@ -1115,34 +1362,45 @@ window.__galImg = {
       ? r
       : null;
   };
+
   const inRoom = () => {
     const c = ctx();
     return !!(c.openIdx && c.entered);
   };
+
+  // Travel to a room and wait until the visitor has arrived
   async function enterRoom(id) {
     if (!window.__dw) return;
     window.__dw.goRoom(id);
     const t0 = performance.now();
+
     while (performance.now() - t0 < 14000) {
       await wait(300);
       const c = ctx();
       if (c.openIdx && c.entered && $('#dw-tab.show')) break;
     }
+
     await wait(500);
   }
+
+  // Close the catalogue or closet overlay if one is open
   async function closeOv() {
     const bd = document.body.classList;
     if (!(bd.contains('cat') || bd.contains('clo'))) return;
     const c = document.querySelector(bd.contains('clo') ? '[data-clx]' : '[data-catx]');
     if (c) c.click();
     await wait(500);
+
     if (bd.contains('cat') || bd.contains('clo')) {
       window.dispatchEvent(
         new KeyboardEvent('keydown', { key: 'Escape', keyCode: 27, bubbles: true }),
       );
+
       await wait(700);
     }
   }
+
+  // Open an overlay and wait for it to appear
   async function openOv(sel, cls) {
     await closeOv();
     const e = $(sel);
@@ -1151,31 +1409,41 @@ window.__galImg = {
     while (performance.now() - t0 < 4000 && !document.body.classList.contains(cls)) await wait(150);
     await wait(900);
   }
+
+  // Build the list of tour steps to suit where the visitor is
   function mkSteps() {
     const g = G[guide].name,
       mia = guide === 'mia';
+
     const room = inRoom(),
       acc = !!user();
+
     const s = [];
+
     s.push({
       t: `Hey, it's ${g}! Let's take a lap. Nothing long, I promise.`,
       btn: 'Go',
       pos: 'br',
       dim: true,
     });
+
+    // Steps used when the tour starts outside a room
     if (!room) {
       const sp = document.querySelector('#split.on');
+
       if (sp) {
         s.push({
           t: 'Two ways in. This one is Shop by theme: six worlds you can step inside, each with its own look and music.',
           target: '#split .sp-t',
           pos: 'br',
         });
+
         s.push({
           t: 'And this is Shop the catalogue: every piece in one place, by season or type.',
           target: '#split .sp-c',
           pos: 'bl',
         });
+
         s.push({
           t: 'Let\u2019s start with the themes.',
           btn: 'Take me in',
@@ -1190,17 +1458,20 @@ window.__galImg = {
           },
         });
       }
+
       s.push({
         t: 'These are the rooms. Six themed ones, The Store with the lot, then the Lookbook. Tap one, or just scroll.',
         target: '#list',
         pos: 'mr',
         pre: closeOv,
       });
+
       s.push({
         t: 'The Catalogue button lives up here whenever you want every piece by season or type.',
         target: '#topnav [data-catopen]',
         pos: 'tr',
       });
+
       if (acc) {
         s.push({
           t: 'Your Closet. Everything you buy lives here.',
@@ -1210,12 +1481,14 @@ window.__galImg = {
           pre: closeOv,
           act: () => openOv('[data-closet]', 'clo'),
         });
+
         s.push({
           t: 'Nothing in there yet. Your orders land here after your first buy.',
           pos: 'bl',
           spot: false,
         });
       }
+
       s.push({
         t: 'Right, let\u2019s go inside one.',
         btn: 'Take me in',
@@ -1226,12 +1499,15 @@ window.__galImg = {
         },
       });
     }
+
     s.push({
       t: 'Every room has its own look and its own soundtrack.',
       target: '.inner',
       pos: 'mr',
       pre: closeOv,
     });
+
+    // Tour step: open the shop drawer
     s.push({
       t: 'Scroll and the clothes slide up. Tap any piece to take a closer look.',
       pos: 'bl',
@@ -1241,6 +1517,8 @@ window.__galImg = {
         await wait(1200);
       },
     });
+
+    // Tour step: offer The Store, which lists every piece
     s.push({
       t: 'Rooms only show what suits their vibe. Want the full wardrobe? Try The Store.',
       pos: 'bl',
@@ -1252,20 +1530,25 @@ window.__galImg = {
       act: async () => {
         window.__dw.goRoom('space');
         const t0 = performance.now();
+
         while (performance.now() - t0 < 14000) {
           await wait(300);
           const c = ctx();
           if (c.entered && window.__dw.state().room === 'space') break;
         }
+
         await wait(600);
         window.__dw.open();
         await wait(1200);
       },
     });
+
     s.push({
       t: 'This is everything. Filter by room, type or size, and sort it how you like.',
       pos: 'bl',
     });
+
+    // Tour step: how to leave a room
     s.push({
       t: 'Esc or Back gets you out of a room. Tap the logo any time to go home.',
       target: '#logo',
@@ -1275,6 +1558,8 @@ window.__galImg = {
         await wait(900);
       },
     });
+
+    // Final tour step
     s.push({
       end: true,
       pos: 'br',
@@ -1285,17 +1570,23 @@ window.__galImg = {
           ? `That's the tour! I'm in the chat button if you need me. Want an account so your orders have a closet to live in?`
           : `That's the tour! I'm in the chat button if you get stuck. Want an account so your orders have a closet to live in?`,
     });
+
     return s;
   }
+
+  // Create the tour spotlight and speech bubble
   function buildTour() {
     if (tr) return;
+
     document.body.insertAdjacentHTML(
       'beforeend',
       '<div id="tr" role="dialog" aria-label="Guide tour"><div id="tr-spot"></div><div class="tr-card" id="tr-card"></div></div>',
     );
+
     tr = $('#tr');
     spot = $('#tr-spot');
     card = $('#tr-card');
+
     ['wheel', 'touchmove'].forEach((t) =>
       tr.addEventListener(
         t,
@@ -1306,7 +1597,9 @@ window.__galImg = {
         { passive: false },
       ),
     );
+
     ['pointerdown', 'click'].forEach((t) => tr.addEventListener(t, (e) => e.stopPropagation()));
+
     card.addEventListener('click', (e) => {
       const a = e.target.closest('[data-a]');
       if (!a || busy) return;
@@ -1318,16 +1611,19 @@ window.__galImg = {
         setTimeout(() => openLogin('up'), 250);
       } else if (k === 'later') end('toured');
     });
+
     addEventListener(
       'keydown',
       (e) => {
         if (!running || !e.isTrusted) return;
+
         if (e.key === 'Escape') {
           e.preventDefault();
           e.stopImmediatePropagation();
           end('skipped');
           return;
         }
+
         if (
           (e.key === 'Enter' || e.key === 'ArrowRight' || e.key === ' ') &&
           !busy &&
@@ -1338,26 +1634,32 @@ window.__galImg = {
           next();
           return;
         }
+
         if (e.key !== 'Tab') e.stopImmediatePropagation();
       },
       true,
     );
+
     addEventListener('resize', () => {
       if (running) place();
     });
   }
+
+  // Start the tour with the chosen guide
   function start(who) {
     if (running) return;
     if (who && G[who]) guide = who;
     LS.set('rp-guide', guide);
     closeLogin();
     hideAsk();
+
     if (window.__chat && window.__chat.close)
       try {
         window.__chat.close();
       } catch {
         /* ignore */
       }
+
     buildTour();
     steps = mkSteps();
     idx = 0;
@@ -1369,70 +1671,94 @@ window.__galImg = {
     card.style.setProperty('--acc', G[guide].acc);
     show();
   }
+
+  // Run the action for this step and move to the next one
   async function next() {
     const s = steps[idx];
     busy = true;
     render();
+
     try {
       if (s && s.act) await s.act();
     } catch {
       /* ignore */
     }
+
     busy = false;
     idx++;
     if (idx >= steps.length) return end('toured');
     show();
   }
+
+  // Finish or abandon the tour
   function end(flag) {
     running = false;
     document.body.classList.remove('tr-on');
+
     if (window.__dw)
       try {
         window.__dw.close();
       } catch {
         /* ignore */
       }
+
     LS.set('rp-seen', flag === 'skipped' ? 'known' : 'toured');
   }
+
+  // Prepare and display the current step
   async function show() {
     const s = steps[idx];
     render();
+
     if (s && s.pre) {
       busy = true;
       render();
+
       try {
         await s.pre();
       } catch {
         /* ignore */
       }
+
       busy = false;
       if (!running) return;
       render();
     }
+
     await wait(450);
     if (running) place();
   }
+
+  // Draw the guide and their message
   function render() {
     const s = steps[idx];
     if (!s) return;
     const g = G[guide];
     const last = !!s.end;
+
     card.innerHTML = `<div class="tr-fig"><img alt="" src="${face(guide)}"></div><div class="tr-bub"><div class="tr-t"><b>${esc(g.name)}</b>${esc(s.t)}</div>
  <div class="tr-bt">${last ? (user() ? '<button type="button" class="tr-b" data-a="later">Done</button>' : '<button type="button" class="tr-b" data-a="acct">Create an account</button><button type="button" class="tr-b g" data-a="later">Maybe later</button>') : `<button type="button" class="tr-b" data-a="next"${busy ? ' disabled' : ''}>${busy ? '\u2026' : esc(s.btn || 'Next')}</button><span class="sp">${idx + 1}/${steps.length}</span><button type="button" class="tr-b g" data-a="skip">Skip</button>`}</div></div>`;
+
     card.dataset.side = (s.pos || 'br').slice(-1) === 'l' ? 'l' : 'r';
     place();
   }
+
+  // Place the bubble next to its target without leaving the screen
   function place() {
     const s = steps[idx];
     if (!s || !card) return;
     const r = s.target && s.spot !== false ? rectOf(s.target) : null;
+
     const cw = card.offsetWidth || 360,
       ch = card.offsetHeight || 170,
       m = 14;
+
     const pos = s.pos || 'br',
       v = pos[0],
       h = pos[1];
+
     tr.classList.toggle('nospot', !r);
+
     if (r) {
       tr.classList.remove('dim');
       const pad = 8;
@@ -1445,8 +1771,10 @@ window.__galImg = {
       spot.style.left = spot.style.top = '50%';
       spot.style.width = spot.style.height = '0px';
     }
+
     const tgt = s.target ? rectOf(s.target) : null;
     let x = h === 'l' ? m : innerWidth - cw - m;
+
     let y =
       v === 't'
         ? tgt
@@ -1461,6 +1789,7 @@ window.__galImg = {
                 (tgt ? tgt.top + tgt.height / 2 : innerHeight / 2) - ch / 2,
               ),
             );
+
     if (v === 't' && y + ch > innerHeight - m) y = innerHeight - ch - m;
     card.style.left = Math.round(Math.max(m, x)) + 'px';
     card.style.top = Math.round(Math.max(m, y)) + 'px';
@@ -1468,19 +1797,25 @@ window.__galImg = {
 
   /* ---------------- "Shopped here before?" ---------------- */
   let ask;
+
   function buildAsk() {
     if (ask) return;
+
     document.body.insertAdjacentHTML(
       'beforeend',
       '<div id="tr-ask" role="dialog" aria-label="Guide"></div>',
     );
+
     ask = $('#tr-ask');
+
     ['pointerdown', 'keydown', 'wheel'].forEach((t) =>
       ask.addEventListener(t, (e) => e.stopPropagation(), { passive: true }),
     );
+
     ask.addEventListener('click', (e) => {
       const a = e.target.closest('[data-a]');
       if (!a) return;
+
       if (a.dataset.a === 'no') {
         start();
       } else if (a.dataset.a === 'yes') {
@@ -1490,6 +1825,8 @@ window.__galImg = {
       }
     });
   }
+
+  // Ask whether the visitor wants a tour
   function showAsk() {
     buildAsk();
     const g = G[guide];
@@ -1499,6 +1836,7 @@ window.__galImg = {
     const f = $('#cw-fab');
     f && f.classList.add('pulse');
   }
+
   function hideAsk() {
     document.body.classList.remove('tr-ask');
     const f = $('#cw-fab');
@@ -1507,29 +1845,37 @@ window.__galImg = {
 
   /* ---------------- wiring ---------------- */
   let askTimer = 0;
+
   setInterval(() => {
     acct();
     bootLink();
     bootGuide();
+
     if (pendingTour && document.body.classList.contains('live') && !bootUp() && !running) {
       pendingTour = false;
       setTimeout(() => start(), 1400);
     }
+
     // chat panel gets a "Show me around" button
     const b = $('#chat .ch-b');
+
     if (b && !b.querySelector('[data-tour]')) {
       const t = document.createElement('button');
       t.type = 'button';
       t.dataset.tour = '1';
       t.textContent = 'Tour';
       t.title = 'Show me around';
+
       t.addEventListener('click', () => {
         const n = ($('#chat .ch-t') || {}).textContent || '';
         start(/mia/i.test(n) ? 'mia' : /jay/i.test(n) ? 'jay' : undefined);
       });
+
       b.insertBefore(t, b.firstChild);
     }
+
     const live = document.body.classList.contains('live') && !bootUp();
+
     if (
       live &&
       !LS.get('rp-seen') &&
@@ -1545,6 +1891,8 @@ window.__galImg = {
       if (askTimer >= 3500) showAsk();
     }
   }, 500);
+
+  // Functions that other scripts can call to control the tour
   window.__tour = {
     start,
     openLogin,
@@ -1560,18 +1908,23 @@ window.__galImg = {
 (() => {
   const $ = (s) => document.querySelector(s),
     $$ = (s) => [...document.querySelectorAll(s)];
+
   const RP = () => window.__rp || {};
   const prods = () => RP().prods || [];
   const studios = () => RP().studios || [];
+
   const nameOf = (id) => {
     const s = studios().find((x) => x.id === id);
     return (s && s.name) || (RP().stn || {})[id] || id;
   };
+
   const esc = (s) =>
     String(s).replace(
       /[&<>"]/g,
       (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c],
     );
+
+  // Local storage that fails quietly, used by search and wishlist
   const LS = {
     get(k) {
       try {
@@ -1588,26 +1941,33 @@ window.__galImg = {
       }
     },
   };
+
   const byId = (id) => prods().find((p) => p.id === id);
   const ctx = () => (RP().ctx && RP().ctx()) || {};
   const GALLERY = ['aqua', 'lounge', 'archive', 'desert', 'forest', 'coast'];
 
   /* ---------------- wishlist state ---------------- */
   let wish = [];
+
   try {
     wish = JSON.parse(LS.get('rp-wish') || '[]');
     if (!Array.isArray(wish)) wish = [];
   } catch {
     wish = [];
   }
+
   const has = (id) => wish.includes(id);
+
   function saveWish() {
     LS.set('rp-wish', JSON.stringify(wish));
     paintWish();
   }
+
+  // Add or remove a piece from the wishlist
   function toggleWish(id) {
     const p = byId(id);
     if (!p) return;
+
     if (has(id)) {
       wish = wish.filter((x) => x !== id);
       toast('Removed from your wishlist');
@@ -1615,9 +1975,12 @@ window.__galImg = {
       wish.unshift(id);
       toast('Saved to your wishlist');
     }
+
     saveWish();
     if (wl && document.body.classList.contains('wl-open')) renderWish();
   }
+
+  // Update every heart button to match the wishlist
   function paintWish() {
     $$('[data-wish]:not(.pp-wish)').forEach((b) => {
       const on = has(b.dataset.wish);
@@ -1625,20 +1988,27 @@ window.__galImg = {
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
       b.textContent = on ? '\u2665' : '\u2661';
     });
+
     $$('[data-wlcount]').forEach((n) => {
       n.textContent = wish.length ? ` (${wish.length})` : '';
     });
   }
+
   let toastT;
+
+  // Show a short pop-up message
   function toast(msg) {
     let t = $('#rp-toast');
+
     if (!t) {
       document.body.insertAdjacentHTML(
         'beforeend',
         '<div id="rp-toast" role="status" aria-live="polite"></div>',
       );
+
       t = $('#rp-toast');
     }
+
     t.textContent = msg;
     t.classList.add('on');
     clearTimeout(toastT);
@@ -1651,6 +2021,7 @@ window.__galImg = {
     const sv = document.querySelector(`#cl-items .ci[data-p="${p.id}"] svg`);
     return sv ? sv.outerHTML : '';
   }
+
   const heart = (id) =>
     `<span class="wl-h${has(id) ? ' on' : ''}" data-wish="${esc(id)}" role="button" tabindex="0" aria-label="Save to wishlist" aria-pressed="${has(id)}">${has(id) ? '\u2665' : '\u2661'}</span>`;
 
@@ -1661,6 +2032,7 @@ window.__galImg = {
     closeAll();
     const x = ctx();
     const cur = x.live && x.openIdx && x.entered ? (studios()[x.openIdx - 1] || {}).id : null;
+
     const show = () => {
       try {
         window.__pz && window.__pz.card(id);
@@ -1668,6 +2040,7 @@ window.__galImg = {
         /* ignore */
       }
     };
+
     if (
       cur === p.st ||
       (cur &&
@@ -1679,21 +2052,27 @@ window.__galImg = {
       setTimeout(show, 200);
       return;
     }
+
     window.__dw && window.__dw.goRoom(p.st);
     const t0 = performance.now();
+
     const wait = () => {
       const y = ctx();
       const now = y.live && y.openIdx && y.entered ? (studios()[y.openIdx - 1] || {}).id : null;
+
       if (now === p.st && (window.__rvE || 1) >= 0.9) {
         setTimeout(show, 900);
         return;
       }
+
       if (performance.now() - t0 > 14000) {
         show();
         return;
       }
+
       setTimeout(wait, 350);
     };
+
     setTimeout(wait, 900);
   }
 
@@ -1702,15 +2081,19 @@ window.__galImg = {
     wl,
     sg,
     shared = null;
+
   const shareBase = () => location.href.split('#')[0];
   const shareCode = (ids) => ids.join('.');
   const shareLink = (ids) => shareBase() + '#wl=' + shareCode(ids);
+
   function parseShare(str) {
     str = String(str || '').trim();
     const m = /wl=([^&\s]+)/.exec(str);
     const raw = m ? decodeURIComponent(m[1]) : str;
     return raw.split(/[.,\s]+/).filter((id) => id && byId(id));
   }
+
+  // Copy text to the clipboard and report the result
   function copyText(t, ok) {
     try {
       navigator.clipboard.writeText(t).then(
@@ -1721,6 +2104,8 @@ window.__galImg = {
       toast('Could not copy');
     }
   }
+
+  // Words shoppers might type, mapped to the words used in the catalogue
   const SYN = {
     jeans: 'denim',
     jean: 'denim',
@@ -1751,6 +2136,7 @@ window.__galImg = {
     belt: 'accessories',
     charm: 'accessories',
   };
+
   function hay(p) {
     const c = (p.cat || '').toLowerCase();
     return `${p.name} ${p.cat || ''} ${nameOf(p.st)} ${Object.entries(SYN)
@@ -1758,17 +2144,22 @@ window.__galImg = {
       .map(([k]) => k)
       .join(' ')}`.toLowerCase();
   }
+
   function norm(w) {
     return w.replace(/[^a-z0-9]/g, '');
   }
+
+  // Find products that match the search words and category
   function runSearch(q, cat) {
     const toks = q.toLowerCase().split(/\s+/).map(norm).filter(Boolean);
     let list = prods().filter((p) => !cat || p.cat === cat);
+
     if (toks.length) {
       list = list.filter((p) => {
         const words = hay(p)
           .split(/[^a-z0-9]+/)
           .filter(Boolean);
+
         const c = (p.cat || '').toLowerCase();
         return toks.every((t) => {
           const s = t.replace(/s$/, '');
@@ -1777,12 +2168,15 @@ window.__galImg = {
           return m ? c.includes(m) : false;
         });
       });
+
       list.sort((a, b) => {
         const an = a.name.toLowerCase().startsWith(toks[0]) ? 0 : 1,
           bn = b.name.toLowerCase().startsWith(toks[0]) ? 0 : 1;
+
         return an - bn;
       });
     }
+
     const rooms = toks.length
       ? studios()
           .filter(
@@ -1790,36 +2184,49 @@ window.__galImg = {
           )
           .slice(0, 3)
       : [];
+
     return { list, rooms };
   }
+
+  // Build the search screen
   function buildSearch() {
     if (sr) return;
+
     document.body.insertAdjacentHTML(
       'beforeend',
       `<section id="sr" role="dialog" aria-label="Search" aria-hidden="true"><div class="ov-bar"><label class="sr-box"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg><input type="search" id="sr-in" placeholder="Search pieces, types or rooms" autocomplete="off" aria-label="Search"></label><button type="button" class="ov-x" data-ovx aria-label="Close search">&times;</button></div><div class="ov-b"><div class="sr-chips"></div><div class="sr-tools"></div><div class="sr-rooms"></div><p class="sr-n" aria-live="polite"></p><div class="sr-g"></div></div></section>`,
     );
+
     sr = $('#sr');
     const inp = $('#sr-in');
+
     let cat = '',
       fRoom = '',
       fSize = '',
       fSort = 'feat',
       fSaved = false;
+
     const U = window.__rpU;
+
+    // Room, size and sort drop-downs
     const tools = () => {
       const t = sr.querySelector('.sr-tools');
+
       if (!t.firstChild) {
         const rooms = [...new Set(prods().map((p) => p.st))];
+
         t.innerHTML = `<label>Room <select data-tr><option value="">All rooms</option>${rooms.map((r) => `<option value="${esc(r)}">${esc(nameOf(r))}</option>`).join('')}</select></label><label>Size <select data-tz><option value="">All sizes</option>${U.ALLSIZES.map((z) => `<option value="${z}">${z}</option>`).join('')}</select></label><label>Sort <select data-ts>${U.sortOpts()
           .map(([v, l]) => `<option value="${v}">${l}</option>`)
           .join(
             '',
           )}</select></label><button type="button" data-tsaved>&hearts; Saved only</button><button type="button" data-tclr class="g">Clear</button>`;
       }
+
       t.querySelector('[data-tr]').value = fRoom;
       t.querySelector('[data-tz]').value = fSize;
       t.querySelector('[data-ts]').value = fSort;
       t.querySelector('[data-tsaved]').classList.toggle('on', fSaved);
+
       t.querySelector('[data-tclr]').hidden = !(
         cat ||
         fRoom ||
@@ -1829,6 +2236,8 @@ window.__galImg = {
         inp.value
       );
     };
+
+    // Category filter buttons
     const chips = () => {
       const cats = [
         ...new Set(
@@ -1837,6 +2246,7 @@ window.__galImg = {
             .filter(Boolean),
         ),
       ];
+
       sr.querySelector('.sr-chips').innerHTML =
         `<button type="button" data-sc="" class="${cat ? '' : 'on'}">All</button>` +
         cats
@@ -1846,6 +2256,8 @@ window.__galImg = {
           )
           .join('');
     };
+
+    // Show the filtered results
     const paint = () => {
       let { list, rooms } = runSearch(inp.value, cat);
       chips();
@@ -1855,16 +2267,19 @@ window.__galImg = {
       if (fSort !== 'feat') list = U.sort(list, fSort);
       tools();
       const flt = !!(cat || fRoom || fSize || fSaved);
+
       sr.querySelector('.sr-rooms').innerHTML = rooms
         .map(
           (s) =>
             `<button type="button" data-srroom="${esc(s.id)}">Go to ${esc(s.name)} &rarr;</button>`,
         )
         .join('');
+
       sr.querySelector('.sr-n').textContent =
         inp.value || flt
           ? `${list.length} result${list.length === 1 ? '' : 's'}`
           : `All ${list.length} pieces`;
+
       sr.querySelector('.sr-g').innerHTML = list.length
         ? list
             .map(
@@ -1874,7 +2289,10 @@ window.__galImg = {
             .join('')
         : `<div class="sr-e">No pieces match &ldquo;${esc(inp.value)}&rdquo;.<br><small>Try a type like jeans, boots, watch or bag.</small></div>`;
     };
+
     inp.addEventListener('input', paint);
+
+    // React to the drop-downs
     sr.addEventListener('change', (e) => {
       const t = e.target;
       if (t.matches('[data-tr]')) fRoom = t.value;
@@ -1883,22 +2301,28 @@ window.__galImg = {
       else return;
       paint();
     });
+
+    // Clicks on the search screen
     sr.addEventListener('click', (e) => {
       if (e.target.closest('[data-ovx]')) {
         closeAll();
         return;
       }
+
       const c = e.target.closest('[data-sc]');
+
       if (c) {
         cat = c.dataset.sc;
         paint();
         return;
       }
+
       if (e.target.closest('[data-tsaved]')) {
         fSaved = !fSaved;
         paint();
         return;
       }
+
       if (e.target.closest('[data-tclr]')) {
         cat = '';
         fRoom = '';
@@ -1909,19 +2333,26 @@ window.__galImg = {
         paint();
         return;
       }
+
       const r = e.target.closest('[data-srroom]');
+
       if (r) {
         const id = r.dataset.srroom;
         closeAll();
         setTimeout(() => window.__dw && window.__dw.goRoom(id), 250);
         return;
       }
+
       const p = e.target.closest('[data-spid]');
+
       if (p) {
         openProduct(p.dataset.spid);
       }
     });
+
     sr._paint = paint;
+
+    // Clear the search and its filters
     sr._reset = () => {
       cat = '';
       fRoom = '';
@@ -1931,31 +2362,40 @@ window.__galImg = {
       inp.value = '';
       paint();
     };
+
     isolate(sr);
   }
+
   function isolate(el) {
     ['wheel', 'touchstart', 'touchmove', 'pointerdown', 'keyup'].forEach((t) =>
       el.addEventListener(t, (e) => e.stopPropagation(), { passive: true }),
     );
   }
 
+  // Build the wishlist screen
   function buildWish() {
     if (wl) return;
+
     document.body.insertAdjacentHTML(
       'beforeend',
       `<section id="wl" role="dialog" aria-label="Wishlist" aria-hidden="true"><div class="ov-bar"><b class="ov-t">Wishlist</b><button type="button" class="ov-x" data-ovx aria-label="Close wishlist">&times;</button></div><div class="ov-b"><p class="wl-lead"></p><div class="sr-g wl-g"></div><div class="wl-act"></div></div></section>`,
     );
+
     wl = $('#wl');
+
+    // Clicks on the wishlist screen: close, share, import and copy
     wl.addEventListener('click', (e) => {
       if (e.target.closest('[data-ovx]')) {
         closeAll();
         return;
       }
+
       if (e.target.closest('[data-wlstore]')) {
         closeAll();
         setTimeout(() => window.__dw && window.__dw.goRoom('space'), 250);
         return;
       }
+
       if (e.target.closest('[data-wlclear]')) {
         wish = [];
         saveWish();
@@ -1963,56 +2403,73 @@ window.__galImg = {
         toast('Wishlist cleared');
         return;
       }
+
       if (e.target.closest('[data-wlshare]')) {
         copyText(shareLink(wish), 'Share link copied');
         return;
       }
+
       if (e.target.closest('[data-wlcode]')) {
         copyText(shareCode(wish), 'Share code copied');
         return;
       }
+
+      // Share using the device's own share menu
       if (e.target.closest('[data-wlnative]')) {
         const d = {
           title: 'My Restore Point wishlist',
           text: 'My Restore Point wishlist',
           url: shareLink(wish),
         };
+
         try {
           navigator.share(d).catch(() => {});
         } catch {
           copyText(shareLink(wish), 'Share link copied');
         }
+
         return;
       }
+
+      // Open someone else's wishlist from a link or code
       if (e.target.closest('[data-wlimp]')) {
         const ids = parseShare(wl.querySelector('[data-wlin]').value);
+
         if (!ids.length) {
           toast('No pieces found in that link or code');
           return;
         }
+
         shared = ids;
         renderWish();
         return;
       }
+
+      // Save every piece from a shared list
       if (e.target.closest('[data-wlsaveall]')) {
         let n = 0;
+
         (shared || []).forEach((id) => {
           if (!has(id)) {
             wish.push(id);
             n++;
           }
         });
+
         saveWish();
         shared = null;
         renderWish();
         toast(n ? `Added ${n} to your wishlist` : 'Already on your wishlist');
         return;
       }
+
       if (e.target.closest('[data-wlmine]')) {
         shared = null;
         renderWish();
         return;
       }
+
+      // Copy the wishlist as plain text
       if (e.target.closest('[data-wlcopy]')) {
         const txt = wish
           .map((id) => {
@@ -2021,6 +2478,7 @@ window.__galImg = {
           })
           .filter(Boolean)
           .join('\n');
+
         try {
           navigator.clipboard.writeText('My Restore Point wishlist:\n' + txt).then(
             () => toast('List copied'),
@@ -2029,36 +2487,48 @@ window.__galImg = {
         } catch {
           toast('Could not copy');
         }
+
         return;
       }
+
       const p = e.target.closest('[data-spid]');
+
       if (p) {
         openProduct(p.dataset.spid);
       }
     });
+
     isolate(wl);
   }
+
+  // Draw either your own wishlist or a shared one
   function renderWish() {
     const mine = !shared;
     const items = (shared || wish).map(byId).filter(Boolean);
+
     wl.querySelector('.wl-lead').textContent = mine
       ? items.length
         ? `${items.length} saved piece${items.length > 1 ? 's' : ''}. Saved on this device. They will follow your account once sign-in is live.`
         : 'Nothing saved yet. Tap the heart on any piece to keep it here.'
       : `A shared wishlist with ${items.length} piece${items.length === 1 ? '' : 's'}. Save them to your own list to keep them.`;
+
     wl.querySelector('.wl-g').innerHTML = items
       .map(
         (p) =>
           `<div class="sr-p"><button type="button" class="sr-pb" data-spid="${esc(p.id)}"><span class="im">${thumb(p)}</span><b>${esc(p.name)}</b><small>${esc(p.cat || '')} &middot; ${esc(nameOf(p.st))}</small></button>${heart(p.id)}</div>`,
       )
       .join('');
+
     const canShare = typeof navigator.share === 'function';
+
     wl.querySelector('.wl-act').innerHTML = !mine
       ? '<button type="button" data-wlsaveall>Save all to my wishlist</button><button type="button" class="g" data-wlmine>Back to my wishlist</button>'
       : items.length
         ? `<button type="button" data-wlshare>Copy share link</button>${canShare ? '<button type="button" data-wlnative>Share\u2026</button>' : ''}<button type="button" class="g" data-wlcode>Copy code</button><button type="button" class="g" data-wlcopy>Copy as text</button><button type="button" class="g" data-wlclear>Clear all</button>`
         : '<button type="button" data-wlstore>Browse the store</button>';
+
     let imp = wl.querySelector('.wl-imp');
+
     if (!imp) {
       wl.querySelector('.ov-b').insertAdjacentHTML(
         'beforeend',
@@ -2069,6 +2539,7 @@ window.__galImg = {
 
   /* ---------------- size guide ---------------- */
   const IN = (v) => Math.round((v / 2.54) * 10) / 10;
+
   const CH = {
     tops: {
       title: 'Tops and jackets',
@@ -2125,6 +2596,8 @@ window.__galImg = {
       tip: 'Bags, accessories, watches, tech and decor come in a single size. Measurements for each piece will be listed on its product page.',
     },
   };
+
+  // Pick the size chart that suits a category
   function chartFor(cat) {
     cat = cat || '';
     if (/Tops|Jackets/.test(cat)) return 'tops';
@@ -2133,80 +2606,104 @@ window.__galImg = {
     if (/Headwear/.test(cat)) return 'head';
     return 'one';
   }
+
   let sgKey = 'tops',
     sgUnit = 'cm',
     sgVal = '';
+
   function rng(v) {
     if (!Array.isArray(v)) return v;
     const f = (n) => (sgUnit === 'in' ? IN(n) : n);
     return v[0] === v[1] ? `${f(v[0])}${sgUnit}` : `${f(v[0])}\u2013${f(v[1])}${sgUnit}`;
   }
+
+  // Draw the size chart table and its tabs
   function sgRender() {
     const c = CH[sgKey];
     if (!c) return;
+
     const tabs = ['tops', 'bottoms', 'shoes', 'head', 'one']
       .map(
         (k) =>
           `<button type="button" data-sgk="${k}" class="${k === sgKey ? 'on' : ''}">${esc(CH[k].title.split(',')[0].replace(' and jackets', 's').replace('Tops', 'Tops'))}</button>`,
       )
       .join('');
+
     const v = parseFloat(sgVal);
     let hit = -1;
+
     if (c.key !== null && v > 0) {
       const cm = sgUnit === 'in' ? v * 2.54 : v;
       let best = 1e9;
+
       c.rows.forEach((r, i) => {
         const a = r[c.key];
+
         const lo = a[0],
           hi = a[1];
+
         const d = cm < lo ? lo - cm : cm > hi ? cm - hi : 0;
         const dd = d + Math.abs(cm - (lo + hi) / 2) / 1000;
+
         if (dd < best) {
           best = dd;
           hit = i;
         }
       });
     }
+
     const rec =
       hit >= 0
         ? `<p class="sg-rec">Closest size: <b>${esc(c.rows[hit][0])}${sgKey === 'shoes' ? ' (UK)' : ''}</b>. If you are between two sizes, size up.</p>`
         : '';
+
     const body = c.rows
       .map(
         (r, i) =>
           `<tr class="${i === hit ? 'hit' : ''}">${r.map((cell, j) => (j === 0 ? `<th>${esc(cell)}</th>` : `<td>${typeof cell === 'string' ? esc(cell) : rng(cell)}</td>`)).join('')}</tr>`,
       )
       .join('');
+
     const finder =
       c.key !== null
         ? `<label class="sg-f"><span>Your ${esc(c.keyLabel)} (${sgUnit})</span><input type="number" inputmode="decimal" step="0.1" min="0" value="${esc(sgVal)}" data-sgv placeholder="${sgUnit === 'cm' ? 'e.g. 70' : 'e.g. 27.5'}"></label>`
         : '';
+
     sg.querySelector('.sg-body').innerHTML =
       `<div class="sg-tabs">${tabs}</div><div class="sg-unit"><button type="button" data-sgu="cm" class="${sgUnit === 'cm' ? 'on' : ''}">cm</button><button type="button" data-sgu="in" class="${sgUnit === 'in' ? 'on' : ''}">inches</button></div><h3>${esc(c.title)}</h3>${finder}${rec}<div class="sg-tw"><table><thead><tr>${c.cols.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div><p class="sg-tip"><b>How to measure.</b> ${esc(c.tip)}</p><p class="sg-note">Sample guide for this prototype. Each piece's real measurements come from its product listing before launch, and that data will replace these tables.</p>`;
   }
+
+  // Open the size guide, building it the first time
   function openSize(cat) {
     if (!sg) {
       document.body.insertAdjacentHTML(
         'beforeend',
         '<section id="sg" role="dialog" aria-label="Size guide" aria-hidden="true"><div class="sg-card"><div class="sg-head"><b>Size guide</b><button type="button" class="ov-x" data-sgx aria-label="Close size guide">&times;</button></div><div class="sg-body"></div></div></section>',
       );
+
       sg = $('#sg');
       isolate(sg);
+
       sg.addEventListener('click', (e) => {
         if (e.target === sg || e.target.closest('[data-sgx]')) {
           closeSize();
           return;
         }
+
         const k = e.target.closest('[data-sgk]');
+
         if (k) {
           sgKey = k.dataset.sgk;
           sgVal = '';
           sgRender();
           return;
         }
+
         const u = e.target.closest('[data-sgu]');
+
         if (u) {
           const nu = u.dataset.sgu;
+
           if (nu !== sgUnit) {
             const n = parseFloat(sgVal);
             if (n > 0) sgVal = String(nu === 'in' ? IN(n) : Math.round(n * 2.54 * 10) / 10);
@@ -2215,6 +2712,7 @@ window.__galImg = {
           }
         }
       });
+
       sg.addEventListener('input', (e) => {
         if (e.target.matches('[data-sgv]')) {
           sgVal = e.target.value;
@@ -2222,8 +2720,10 @@ window.__galImg = {
           const pos = f.selectionStart;
           sgRender();
           const nf = sg.querySelector('[data-sgv]');
+
           if (nf) {
             nf.focus();
+
             try {
               nf.setSelectionRange(pos, pos);
             } catch {
@@ -2233,12 +2733,14 @@ window.__galImg = {
         }
       });
     }
+
     sgKey = chartFor(cat);
     sgVal = '';
     sgRender();
     document.body.classList.add('sg-open');
     sg.setAttribute('aria-hidden', 'false');
   }
+
   function closeSize() {
     document.body.classList.remove('sg-open');
     sg && sg.setAttribute('aria-hidden', 'true');
@@ -2250,6 +2752,8 @@ window.__galImg = {
     [sr, wl].forEach((e) => e && e.setAttribute('aria-hidden', 'true'));
     document.body.classList.remove('nav-open');
   }
+
+  // Open search, closing anything else first
   function openSearch() {
     closeAll();
     buildSearch();
@@ -2258,11 +2762,14 @@ window.__galImg = {
     sr._reset();
     document.body.classList.add('sr-open');
     sr.setAttribute('aria-hidden', 'false');
+
     setTimeout(() => {
       const i = $('#sr-in');
       i && i.focus();
     }, 60);
   }
+
+  // Open the wishlist, closing anything else first
   function openWish(ids) {
     closeAll();
     shared = Array.isArray(ids) && ids.length ? ids : null;
@@ -2277,6 +2784,7 @@ window.__galImg = {
   function navInit() {
     const nav = $('#topnav');
     if (!nav) return;
+
     if (!nav.querySelector('[data-search]')) {
       const bag = [...nav.querySelectorAll('a')].find((a) => /^Bag/.test(a.textContent.trim()));
       const s = document.createElement('a');
@@ -2287,6 +2795,7 @@ window.__galImg = {
       w.href = '#';
       w.setAttribute('data-wishnav', '');
       w.innerHTML = 'Wishlist<span data-wlcount></span>';
+
       if (bag) {
         bag.before(s);
         bag.before(w);
@@ -2294,38 +2803,49 @@ window.__galImg = {
         nav.appendChild(s);
         nav.appendChild(w);
       }
+
       paintWish();
     }
+
     if (!$('#nav-burger')) {
       document.body.insertAdjacentHTML(
         'beforeend',
         '<button type="button" id="nav-burger" aria-label="Menu" aria-expanded="false"><i></i><i></i><i></i></button>',
       );
     }
+
     if (!nav.querySelector('[data-menuacct]')) {
       const a = document.createElement('a');
       a.href = '#';
       a.setAttribute('data-menuacct', '');
       nav.appendChild(a);
     }
+
     if (!nav.querySelector('[data-menucred]')) {
       const c = document.createElement('div');
       c.setAttribute('data-menucred', '');
       nav.appendChild(c);
     }
+
     const acc = $('#acct'),
       ma = nav.querySelector('[data-menuacct]');
+
     if (acc && ma) ma.textContent = acc.textContent;
+
     const cr = $('#credits'),
       mc = nav.querySelector('[data-menucred]');
+
     if (cr && mc && !mc.textContent) mc.textContent = cr.textContent;
   }
+
+  // Site-wide click handling for hearts, search, wishlist and size guide
   document.addEventListener(
     'click',
     (e) => {
       const t = e.target;
       if (!t.closest) return;
       const w = t.closest('[data-wish]');
+
       if (w) {
         e.preventDefault();
         e.stopPropagation();
@@ -2333,21 +2853,27 @@ window.__galImg = {
         toggleWish(w.dataset.wish);
         return;
       }
+
       const s = t.closest('[data-search]');
+
       if (s) {
         e.preventDefault();
         e.stopPropagation();
         openSearch();
         return;
       }
+
       const wn = t.closest('[data-wishnav]');
+
       if (wn) {
         e.preventDefault();
         e.stopPropagation();
         openWish();
         return;
       }
+
       const ma = t.closest('[data-menuacct]');
+
       if (ma) {
         e.preventDefault();
         e.stopPropagation();
@@ -2356,7 +2882,9 @@ window.__galImg = {
         a && a.click();
         return;
       }
+
       const bg = t.closest('#nav-burger');
+
       if (bg) {
         e.preventDefault();
         e.stopPropagation();
@@ -2365,13 +2893,16 @@ window.__galImg = {
         bg.setAttribute('aria-expanded', o ? 'true' : 'false');
         return;
       }
+
       const sgo = t.closest('[data-sgopen]');
+
       if (sgo) {
         e.preventDefault();
         e.stopPropagation();
         openSize(sgo.dataset.sgopen);
         return;
       }
+
       if (t.closest('#topnav a') && document.body.classList.contains('nav-open')) {
         document.body.classList.remove('nav-open');
         $('#nav-burger') && $('#nav-burger').setAttribute('aria-expanded', 'false');
@@ -2388,6 +2919,7 @@ window.__galImg = {
     'keydown',
     (e) => {
       const typing = e.target && e.target.closest && e.target.closest('input,textarea,#chat,#cw');
+
       if (
         !typing &&
         (e.key === '/' || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')) &&
@@ -2398,7 +2930,9 @@ window.__galImg = {
         openSearch();
         return;
       }
+
       const b = document.body.classList;
+
       if (
         e.key === 'Escape' &&
         (b.contains('sg-open') ||
@@ -2412,6 +2946,7 @@ window.__galImg = {
         else closeAll();
         return;
       }
+
       if (
         (b.contains('sr-open') || b.contains('wl-open') || b.contains('sg-open')) &&
         e.key !== 'Tab'
@@ -2422,6 +2957,8 @@ window.__galImg = {
     },
     true,
   );
+
+  // Scrolling inside an overlay must not move the 3D scene
   ['wheel'].forEach((t) =>
     addEventListener(
       t,
@@ -2442,33 +2979,41 @@ window.__galImg = {
     const id = m && m[1];
     const p = id && byId(id);
     if (!p) return;
+
     if (!pc.querySelector('.pp-wish')) {
       const h = pc.querySelector('h4');
+
       if (h) {
         h.insertAdjacentHTML(
           'afterend',
           `<button type="button" class="pp-wish" data-wish="${esc(id)}" aria-pressed="${has(id)}" title="Save to wishlist"></button>`,
         );
+
         paintCardHeart();
       }
     }
+
     const sz = [...pc.querySelectorAll('.pp-r')].find((r) =>
       /^\s*Size/.test(r.querySelector('span') && r.querySelector('span').textContent),
     );
+
     if (sz && !sz.querySelector('[data-sgopen]')) {
       const one = /One size/.test(sz.textContent);
+
       sz.querySelector('div').insertAdjacentHTML(
         'beforeend',
         `<button type="button" class="pp-sg" data-sgopen="${esc(p.cat || '')}">${one ? 'Sizing info' : 'Size guide'}</button>`,
       );
     }
   }
+
   const pcObs = () => {
     const pc = $('#pcard');
     if (!pc || pc._obs) return;
     pc._obs = true;
     new MutationObserver(() => decorateCard()).observe(pc, { childList: true });
   };
+
   /* heart label on the card button needs a custom repaint (it shows text, not just a glyph) */
   function paintCardHeart() {
     const b = document.querySelector('#pcard .pp-wish');
@@ -2494,16 +3039,20 @@ window.__galImg = {
     const chk = () => {
       const b = $('#boot');
       let on = false;
+
       if (b) {
         const cs = getComputedStyle(b);
+
         on =
           cs.display !== 'none' &&
           cs.visibility !== 'hidden' &&
           parseFloat(cs.opacity) > 0.05 &&
           !b.classList.contains('gone');
       }
+
       document.body.classList.toggle('rp-boot', on);
     };
+
     chk();
     setInterval(chk, 250);
   }
@@ -2516,28 +3065,38 @@ window.__galImg = {
     decorateDrawer();
     bootFlag();
     paintCardHeart();
+
     const cr = $('#credits'),
       mc = $('#topnav [data-menucred]');
+
     if (cr && mc && cr.textContent && mc.textContent !== cr.textContent)
       mc.textContent = cr.textContent;
+
     const acc = $('#acct'),
       ma = $('#topnav [data-menuacct]');
+
     if (acc && ma && ma.textContent !== acc.textContent) ma.textContent = acc.textContent;
   }, 400);
+
+  // Close every overlay (used by the tour and the home link)
   window.__rpCloseAll = () => {
     closeAll();
     closeSize();
+
     try {
       window.__lb && window.__lb.shut && window.__lb.shut();
     } catch {
       /* ignore */
     }
+
     try {
       window.__dw && window.__dw.close && window.__dw.close();
     } catch {
       /* ignore */
     }
   };
+
+  // Escape closes whichever overlay is open
   window.__rpEsc = (e) => {
     if (e.key !== 'Escape') return false;
     const b = document.body.classList;
@@ -2554,7 +3113,10 @@ window.__galImg = {
     else closeAll();
     return true;
   };
+
   paintWish();
+
+  // Functions the rest of the site can call
   window.__rpf = {
     openSearch,
     openWish,
@@ -2568,8 +3130,11 @@ window.__galImg = {
     wish: () => wish.slice(),
     parseShare,
   };
+
+  // Open a shared wishlist if the address contains one
   {
     const ids = parseShare(location.hash);
+
     if (ids.length) {
       const t = setInterval(() => {
         if (
@@ -2577,11 +3142,13 @@ window.__galImg = {
           !document.body.classList.contains('rp-boot')
         ) {
           clearInterval(t);
+
           try {
             history.replaceState(null, '', location.href.split('#')[0]);
           } catch {
             /* ignore */
           }
+
           setTimeout(() => openWish(ids), 1200);
         }
       }, 500);
@@ -2594,13 +3161,17 @@ window.__galImg = {
   const RP = () => window.__rp || {};
   const prods = () => RP().prods || [];
   const byId = (id) => prods().find((p) => p.id === id);
+
   const esc = (s) =>
     String(s ?? '').replace(
       /[&<>"]/g,
       (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c],
     );
+
   const $ = (s, r) => (r || document).querySelector(s);
   const B = document.body;
+
+  // Local storage that fails quietly, used by the bag
   const LS = {
     get(k) {
       try {
@@ -2617,28 +3188,36 @@ window.__galImg = {
       }
     },
   };
+
   const F = () => window.__rpf || {};
   const toast = (m) => F().toast && F().toast(m);
   const EMAIL = 'hello@restorepoint.example';
 
   /* ---------------- bag state ---------------- */
   let bag = [];
+
   try {
     bag = JSON.parse(LS.get('rp-bag') || '[]').filter((i) => i && i.id && i.qty > 0);
   } catch {
     bag = [];
   }
+
   const key = (i) => [i.id, i.size || '', i.col || ''].join('|');
+
   function saveBag() {
     LS.set('rp-bag', JSON.stringify(bag));
     paintCount();
     if (B.classList.contains('bag-open')) renderBag();
   }
+
   const count = () => bag.reduce((a, i) => a + i.qty, 0);
+
   function paintCount() {
     const n = count();
     document.querySelectorAll('[data-bagcount]').forEach((e) => (e.textContent = n));
   }
+
+  // Add the chosen size and colour to the bag
   function addToBag(id) {
     const card = $('#pcard');
     const size = card && $('.pp-sz .on', card) ? $('.pp-sz .on', card).textContent.trim() : '';
@@ -2652,49 +3231,66 @@ window.__galImg = {
     const p = byId(id);
     toast((p ? p.name : 'Item') + ' added to your bag');
     const btn = card && $('.pp-add', card);
+
     if (btn) {
       btn.classList.add('ok');
       btn.textContent = 'Added \u2713  View bag';
+
       setTimeout(() => {
         btn.classList.remove('ok');
         btn.textContent = 'Add to bag';
       }, 2200);
     }
   }
+
   function dot(c) {
     return c && c !== 'Default' ? `<i class="bx-dot" style="background:${esc(c)}"></i>` : '';
   }
+
+  // Create the bag panel
   function buildBag() {
     if ($('#bag')) return;
+
     B.insertAdjacentHTML(
       'beforeend',
       `<div id="bag-scrim"></div><aside id="bag" aria-label="Your bag" role="dialog"><div class="bx-h"><b>Your bag <span data-bagcount>0</span></b><button type="button" class="ov-x" data-bagclose aria-label="Close bag">&times;</button></div><div class="bx-b"></div><div class="bx-f"></div></aside>`,
     );
+
     $('#bag-scrim').addEventListener('click', closeBag);
   }
+
+  // Draw the bag lines and the total
   function renderBag() {
     const b = $('#bag .bx-b'),
       f = $('#bag .bx-f');
+
     if (!b) return;
     bag = bag.filter((i) => byId(i.id));
+
     if (!bag.length) {
       b.innerHTML =
         '<div class="bx-e"><p>Your bag is empty.</p><button type="button" data-bagstore>Browse the store</button><button type="button" class="g" data-bagwish>See saved pieces</button></div>';
+
       f.innerHTML =
         '<div class="bx-note">Prices and delivery are confirmed at checkout. <a href="#" data-pg="shipping">Shipping &amp; returns</a></div>';
+
       paintCount();
       return;
     }
+
     const thumb = F().thumb || (() => '');
+
     b.innerHTML = bag
       .map((i, ix) => {
         const p = byId(i.id);
         return `<div class="bx-i"><button type="button" class="bx-im" data-bagopen="${esc(i.id)}" aria-label="Open ${esc(p.name)}">${thumb(p)}</button><div class="bx-d"><b>${esc(p.name)}</b><small>${esc(p.cat || '')}${i.size ? ' &middot; ' + esc(i.size) : ''} ${dot(i.col)}</small><div class="bx-q"><button type="button" data-bagq="${ix}" data-d="-1" aria-label="Fewer">&minus;</button><span>${i.qty}</span><button type="button" data-bagq="${ix}" data-d="1" aria-label="More">+</button><button type="button" class="bx-rm" data-bagrm="${ix}">Remove</button></div></div><div class="bx-p">&pound; TBC</div></div>`;
       })
       .join('');
+
     f.innerHTML = `<div class="bx-sub"><span>Subtotal</span><b>&pound; TBC</b></div><div class="bx-note">Prices, delivery and tax are confirmed at checkout. <a href="#" data-pg="shipping">Shipping &amp; returns</a></div><button type="button" class="bx-co" disabled>Checkout opens at launch</button><button type="button" class="g" data-bagstore>Keep browsing</button>`;
     paintCount();
   }
+
   function openBag() {
     buildBag();
     F().closeAll && F().closeAll();
@@ -2702,6 +3298,7 @@ window.__galImg = {
     renderBag();
     B.classList.add('bag-open');
   }
+
   function closeBag() {
     if (B.classList.contains('bag-open')) B.classList.remove('bag-open');
   }
@@ -2709,7 +3306,10 @@ window.__galImg = {
   /* ---------------- info pages ---------------- */
   const DRAFT =
     '<p class="pg-draft">Draft text for the prototype. It will be reviewed before launch.</p>';
+
   const MAIL = `<a href="mailto:${EMAIL}">${EMAIL}</a> <em>(placeholder address)</em>`;
+
+  // Text for the information pages
   const PAGES = {
     about: {
       t: 'About',
@@ -2736,14 +3336,19 @@ window.__galImg = {
       h: `<p>For questions about sizing, orders or returns, email ${MAIL}</p><p class="pg-draft">The address above is a placeholder and does not receive mail yet.</p>`,
     },
   };
+
   const ORDER = ['about', 'shipping', 'returns', 'privacy', 'terms', 'contact'];
+
   function buildPg() {
     if ($('#pg')) return;
+
     B.insertAdjacentHTML(
       'beforeend',
       '<div id="pg" role="dialog" aria-label="Information"><div class="ov-bar"><span class="ov-t" data-pgt></span><button type="button" class="ov-x" data-pgclose aria-label="Close">&times;</button></div><div class="ov-b"><div class="pg-tabs"></div><div class="pg-c"></div></div></div>',
     );
   }
+
+  // Open an information page
   function openPg(k) {
     if (!PAGES[k]) k = 'about';
     buildPg();
@@ -2751,14 +3356,17 @@ window.__galImg = {
     closeBag();
     const pg = $('#pg');
     pg.querySelector('[data-pgt]').textContent = PAGES[k].t;
+
     pg.querySelector('.pg-tabs').innerHTML = ORDER.map(
       (x) =>
         `<button type="button" data-pg="${x}"${x === k ? ' class="on"' : ''}>${PAGES[x].t}</button>`,
     ).join('');
+
     pg.querySelector('.pg-c').innerHTML = PAGES[k].h;
     pg.querySelector('.ov-b').scrollTop = 0;
     B.classList.add('pg-open');
   }
+
   function closePg() {
     if (B.classList.contains('pg-open')) B.classList.remove('pg-open');
   }
@@ -2771,20 +3379,26 @@ window.__galImg = {
     [/skirt|dress/i, ['top', 'jacket', 'footwear', 'bag']],
     [/foot|shoe|boot|trainer/i, ['top', 'trouser', 'denim', 'bag']],
   ];
+
   const hash = (s) => {
     let h = 0;
     for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
     return h;
   };
+
+  // Suggest other pieces that complete the look
   function lookFor(id) {
     const p = byId(id);
     if (!p) return [];
     const all = prods().filter((x) => x.id !== id);
+
     const rule = (PAIR.find((r) => r[0].test(p.cat || '')) || [
       0,
       ['top', 'trouser', 'denim', 'footwear'],
     ])[1];
+
     const out = [];
+
     rule.forEach((w) => {
       if (out.length >= 3) return;
       const pool = all.filter((x) => (x.cat || '').toLowerCase().includes(w) && !out.includes(x));
@@ -2793,16 +3407,21 @@ window.__galImg = {
       const src = same.length ? same : pool;
       out.push(src[hash(id + w) % src.length]);
     });
+
     if (out.length < 3) {
       const fill = all.filter((x) => x.st === p.st && !out.includes(x));
       let k = hash(id);
+
       while (out.length < 3 && fill.length) {
         out.push(fill.splice(k % fill.length, 1)[0]);
         k++;
       }
     }
+
     return out.slice(0, 3);
   }
+
+  // Add bag button and suggestions to the product card
   function decorate() {
     const c = $('#pcard.pp');
     if (!c) return;
@@ -2816,15 +3435,20 @@ window.__galImg = {
     const items = lookFor(id);
     if (!items.length) return;
     const th = F().thumb || (() => '');
+
     add.insertAdjacentHTML(
       'afterend',
       `<div class="pp-look" data-for="${esc(id)}"><span>Complete the look</span><div>${items.map((p) => `<button type="button" data-lookopen="${esc(p.id)}"><i>${th(p)}</i><b>${esc(p.name)}</b></button>`).join('')}</div></div>`,
     );
+
     const more = $('.pp-more', c);
+
     if (more) {
       const d = [...more.querySelectorAll('.pp-r')].find((r) => /Delivery/i.test(r.textContent));
+
       if (d && !d.dataset.lnk) {
         d.dataset.lnk = 1;
+
         d.insertAdjacentHTML(
           'beforeend',
           ' <a href="#" data-pg="shipping" class="pp-lnk">Shipping &amp; returns</a>',
@@ -2837,13 +3461,16 @@ window.__galImg = {
   function navFix() {
     const nav = document.getElementById('topnav');
     if (!nav) return;
+
     if (!nav.querySelector('[data-bagnav]')) {
       const a = [...nav.querySelectorAll('a')].find((x) => /^Bag/.test(x.textContent.trim()));
+
       if (a) {
         a.setAttribute('data-bagnav', '');
         a.innerHTML = 'Bag (<span data-bagcount>0</span>)';
       }
     }
+
     if (!nav.querySelector('.nav-info')) {
       nav.insertAdjacentHTML(
         'beforeend',
@@ -2854,10 +3481,14 @@ window.__galImg = {
           '</div>',
       );
     }
+
     paintCount();
   }
+
+  // Footer links to the information pages
   function footer() {
     if ($('#rp-foot')) return;
+
     B.insertAdjacentHTML(
       'beforeend',
       '<nav id="rp-foot" aria-label="Information">' +
@@ -2865,6 +3496,8 @@ window.__galImg = {
         '</nav>',
     );
   }
+
+  // Body classes that mean an overlay is open
   const OV = [
     'pz',
     'clo',
@@ -2879,13 +3512,17 @@ window.__galImg = {
     'pg-open',
     'mdl-open',
   ];
+
+  // Show the footer only on the home screen
   function homeNow() {
     const c = $('#counter');
+
     const atHome =
       c &&
       /^\s*00\b/.test(c.textContent) &&
       B.classList.contains('live') &&
       !B.classList.contains('rp-boot');
+
     const ov = OV.some((k) => B.classList.contains(k)) || B.classList.contains('inroom');
     const want = !!atHome && !ov;
     if (B.classList.contains('rp-home') !== want) B.classList.toggle('rp-home', want);
@@ -2898,16 +3535,21 @@ window.__galImg = {
       const t = e.target;
       if (!t.closest) return;
       let x;
+
+      // Add to bag button
       if ((x = t.closest('[data-addbag]'))) {
         e.preventDefault();
         e.stopPropagation();
+
         if (x.classList.contains('ok')) {
           openBag();
           return;
         }
+
         addToBag(x.dataset.addbag);
         return;
       }
+
       if (t.closest('[data-bagnav]')) {
         e.preventDefault();
         e.stopPropagation();
@@ -2915,10 +3557,12 @@ window.__galImg = {
         openBag();
         return;
       }
+
       if (t.closest('[data-bagclose]')) {
         closeBag();
         return;
       }
+
       if ((x = t.closest('[data-pg]'))) {
         e.preventDefault();
         e.stopPropagation();
@@ -2926,41 +3570,51 @@ window.__galImg = {
         openPg(x.dataset.pg);
         return;
       }
+
       if (t.closest('[data-pgclose]')) {
         closePg();
         return;
       }
+
+      // Quantity buttons, limited to between 1 and 9
       if ((x = t.closest('[data-bagq]'))) {
         const i = bag[+x.dataset.bagq];
+
         if (i) {
           i.qty += +x.dataset.d;
           if (i.qty < 1) bag.splice(+x.dataset.bagq, 1);
           else if (i.qty > 9) i.qty = 9;
           saveBag();
         }
+
         return;
       }
+
       if ((x = t.closest('[data-bagrm]'))) {
         bag.splice(+x.dataset.bagrm, 1);
         saveBag();
         return;
       }
+
       if (t.closest('[data-bagstore]')) {
         closeBag();
         setTimeout(() => window.__dw && window.__dw.goRoom('space'), 250);
         return;
       }
+
       if (t.closest('[data-bagwish]')) {
         closeBag();
         F().openWish && F().openWish();
         return;
       }
+
       if ((x = t.closest('[data-bagopen]'))) {
         const id = x.dataset.bagopen;
         closeBag();
         F().openProduct && F().openProduct(id);
         return;
       }
+
       if ((x = t.closest('[data-lookopen]'))) {
         e.preventDefault();
         e.stopPropagation();
@@ -2972,20 +3626,26 @@ window.__galImg = {
   );
 
   const prevEsc = window.__rpEsc;
+
+  // Escape closes the bag or information page first
   window.__rpEsc = function (n) {
     if (B.classList.contains('bag-open')) {
       closeBag();
       n.preventDefault && n.preventDefault();
       return true;
     }
+
     if (B.classList.contains('pg-open')) {
       closePg();
       n.preventDefault && n.preventDefault();
       return true;
     }
+
     return prevEsc ? prevEsc(n) : false;
   };
+
   const prevAll = window.__rpCloseAll;
+
   window.__rpCloseAll = function () {
     closeBag();
     closePg();
@@ -3009,6 +3669,7 @@ window.__galImg = {
   footer();
   paintCount();
   new MutationObserver(decorate).observe(document.body, { childList: true, subtree: true });
+
   setInterval(() => {
     navFix();
     decorate();
@@ -3021,11 +3682,13 @@ window.__galImg = {
   'use strict';
   const B = document.body;
   const $ = (s, r) => (r || document).querySelector(s);
+
   const esc = (s) =>
     String(s).replace(
       /[&<>"]/g,
       (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c],
     );
+
   /* fields flagged d:1 are working proposals in the roster doc, shown as-is and marked */
   const C = [
     {
@@ -3304,6 +3967,8 @@ window.__galImg = {
       pairT: 'Improvisation against rules',
     },
   ];
+
+  // Order the models appear in the roster
   const ORDER = [
     'jay',
     'mia',
@@ -3319,18 +3984,22 @@ window.__galImg = {
     'kadri',
     'dewi',
   ];
+
   const BY = {};
   C.forEach((c) => (BY[c.id] = c));
   C.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
   const IMG = (id) => 'm/' + id + '.webp';
   const P = () => '<span class="md-d" title="Working proposal, not confirmed yet">\u2731</span>';
 
+  // Build the models screen
   function build() {
     if ($('#mdl')) return;
+
     const tiles = C.map(
       (c) =>
         `<button type="button" class="md-t" data-mdp="${c.id}" aria-label="${esc(c.n)}, ${esc(c.role)}"><span class="md-ph"><img alt="${esc(c.n)}, AI generated character" src="${IMG(c.id)}"></span><b>${esc(c.n)}</b><small>${esc(c.role)}</small><i>${esc(c.from)}</i></button>`,
     ).join('');
+
     B.insertAdjacentHTML(
       'beforeend',
       `<div id="mdl" role="dialog" aria-label="Models" aria-hidden="true">
@@ -3338,17 +4007,24 @@ window.__galImg = {
  <div class="md-v md-roster"><div class="md-wrap"><p class="md-lead">Meet the crew. Thirteen friends from thirteen countries, all studying in the same UK city. Pick anyone to read their full profile.</p><div class="md-g">${tiles}</div><p class="md-note">Characters are fictional and AI generated. \u2731 marks working details that are not confirmed yet.</p></div></div>
  <div class="md-v md-prof" hidden></div></div>`,
     );
+
     const m = $('#mdl');
+
     ['wheel', 'touchstart', 'touchmove', 'pointerdown', 'mousedown'].forEach((t) =>
       m.addEventListener(t, (e) => e.stopPropagation(), { passive: true }),
     );
   }
+
   let cur = null;
+
+  // Switch between the roster and one model profile
   function setView(id) {
     const ro = $('#mdl .md-roster'),
       pr = $('#mdl .md-prof');
+
     const bl = $('#mdl [data-mdbl]'),
       tt = $('#mdl [data-mdtt]');
+
     if (!id) {
       ro.hidden = false;
       pr.hidden = true;
@@ -3358,16 +4034,21 @@ window.__galImg = {
       ro.scrollTop = 0;
       return;
     }
+
     const c = BY[id];
     if (!c) return;
     cur = id;
+
     const i = C.indexOf(c),
       nx = C[(i + 1) % C.length],
       pv = C[(i + C.length - 1) % C.length];
+
     const pr1 = BY[c.pair],
       pr2 = c.pair2 && BY[c.pair2];
+
     const pairBtn = (p, t) =>
       `<button type="button" class="md-pair" data-mdp="${p.id}"><img alt="" src="${IMG(p.id)}"><span><b>${esc(p.n)}</b><small>${esc(t)}</small></span></button>`;
+
     pr.innerHTML = `<div class="md-pw"><div class="md-pic"><img alt="${esc(c.n)}, AI generated character" src="${IMG(c.id)}"><em>AI generated character</em></div>
  <div class="md-info"><div class="md-hd"><small>${String(i + 1).padStart(2, '0')} / ${C.length}</small><h2>${esc(c.n)}</h2><p>${esc(c.full)}</p><p class="md-sub">${esc(c.role)} ${P()} \u00b7 ${esc(c.from)}</p><blockquote>\u201c${esc(c.say)}\u201d</blockquote></div>
  <section><h3>Looks and style</h3><p>${esc(c.look)}</p><dl><dt>Voice ${P()}</dt><dd>${esc(c.voice)}</dd></dl></section>
@@ -3375,18 +4056,21 @@ window.__galImg = {
  <section><h3>Hobby and shop link</h3><p class="md-big">${esc(c.hobby)} ${P()}</p><div class="md-chips">${c.shop.map((s) => `<span>${esc(s)}</span>`).join('')}</div><p class="md-fine">Possible products ${P()}. Not confirmed stock.</p><button type="button" class="md-shop" data-mdshop>Browse The Store</button></section>
  <section><h3>Pairings and facts</h3><div class="md-pairs">${pairBtn(pr1, c.pairT)}${pr2 ? pairBtn(pr2, c.pair2T) : ''}</div><dl><dt>Cultural detail</dt><dd>${esc(c.cult)}</dd><dt>From</dt><dd>${esc(c.from)}</dd><dt>Home city ${P()}</dt><dd>${esc(c.city)}</dd><dt>Languages ${P()}</dt><dd>${esc(c.langs)}</dd></dl></section>
  <div class="md-nav"><button type="button" data-mdp="${pv.id}">\u2039 ${esc(pv.n)}</button><button type="button" data-mdp="${nx.id}">${esc(nx.n)} \u203a</button></div></div></div>`;
+
     $('#mdl .md-roster').hidden = true;
     pr.hidden = false;
     pr.scrollTop = 0;
     bl.textContent = 'Models';
     tt.textContent = c.n;
   }
+
   function open(id) {
     build();
     B.classList.add('mdl-open');
     $('#mdl').setAttribute('aria-hidden', 'false');
     setView(id || null);
   }
+
   function close() {
     if (!B.classList.contains('mdl-open')) return;
     B.classList.remove('mdl-open');
@@ -3394,68 +4078,85 @@ window.__galImg = {
     m && m.setAttribute('aria-hidden', 'true');
     cur = null;
   }
+
   function back() {
     if (cur) setView(null);
     else close();
   }
 
+  // Clicks on the models screen
   document.addEventListener(
     'click',
     (e) => {
       const t = e.target;
       if (!t.closest) return;
       let x;
+
       /* Models tab in the Lookbook room tile / overlay */
       if ((x = t.closest('[data-lbt="models"]'))) {
         e.preventDefault();
         e.stopPropagation();
         const m = x.closest('.lbm');
+
         if (m) {
           m.querySelectorAll('[data-lbt]').forEach((b) =>
             b.classList.toggle('on', b.dataset.lbt === 'rooms'),
           );
+
           m.querySelectorAll('.lbm-pane').forEach((q) => (q.hidden = q.dataset.p !== 'rooms'));
         }
+
         open();
         return;
       }
+
       if (t.closest('[data-lbtab="models"]')) {
         e.preventDefault();
         e.stopPropagation();
         open();
         return;
       }
+
       if (t.closest('[data-mdx]')) {
         close();
         return;
       }
+
       if (t.closest('[data-mdback]')) {
         back();
         return;
       }
+
       if ((x = t.closest('[data-mdp]'))) {
         e.preventDefault();
         setView(x.dataset.mdp);
         return;
       }
+
       if (t.closest('[data-mdshop]')) {
         close();
+
         try {
           window.__lb && window.__lb.shut && 0;
         } catch {
           /* ignore */
         }
+
         setTimeout(() => {
           window.__dw && window.__dw.goRoom('space');
         }, 200);
+
         return;
       }
     },
     true,
   );
+
+  // Arrow keys move between models
   addEventListener('keydown', (e) => {
     if (!B.classList.contains('mdl-open') || !cur) return;
     const i = C.findIndex((c) => c.id === cur);
+
     if (e.key === 'ArrowRight') {
       setView(C[(i + 1) % C.length].id);
     } else if (e.key === 'ArrowLeft') {
@@ -3464,6 +4165,8 @@ window.__galImg = {
   });
 
   const prevEsc = window.__rpEsc;
+
+  // Escape steps back from a profile before anything else closes
   window.__rpEsc = function (n) {
     if (B.classList.contains('mdl-open')) {
       back();
@@ -3471,14 +4174,19 @@ window.__galImg = {
       n.stopImmediatePropagation && n.stopImmediatePropagation();
       return true;
     }
+
     return prevEsc ? prevEsc(n) : false;
   };
+
   const prevAll = window.__rpCloseAll;
+
   window.__rpCloseAll = function () {
     close();
     return prevAll && prevAll();
   };
+
   window.__rpModels = { open, close, roster: C };
+
   /* build now so the portraits are already loaded (no lazy loading) */
   const iv = setInterval(() => {
     if (document.body) {

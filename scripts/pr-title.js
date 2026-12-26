@@ -37,6 +37,7 @@ function isValidTitle(title) {
   if (!TYPES.includes(type)) return false;
   return open === -1 || SCOPE.test(head.slice(open));
 }
+
 function explain(title) {
   return (
     `The title "${title}" does not follow the rule.\n` +
@@ -47,6 +48,7 @@ function explain(title) {
 
 if (require.main === module) {
   const title = process.argv[2] || '';
+
   if (isValidTitle(title)) {
     console.log(`ok: ${title}`);
   } else {

@@ -14,6 +14,7 @@ const logger = createLogger();
 // to the in-memory store, so the container still starts anywhere.
 let storage = 'memory';
 let repo;
+
 if (process.env.DATABASE_URL) {
   storage = 'postgres';
   repo = createPostgresRepo(process.env.DATABASE_URL);
@@ -29,6 +30,7 @@ const app = createApp({
   logger,
   rateLimitPerMinute: Number(process.env.RATE_LIMIT_PER_MINUTE) || 300,
 });
+
 const server = app.listen(port, () => {
   logger.info(`listening on ${port}`, { db: storage });
 });
@@ -40,5 +42,6 @@ function shutdown() {
     process.exit(0);
   });
 }
+
 process.on('SIGTERM', shutdown);
 process.on('SIGINT', shutdown);

@@ -20,15 +20,19 @@
     const items = [];
     const unmatched = [];
     let totalPence = 0;
+
     for (const line of lines) {
       const product = prods.find((p) => p.id === line.id);
+
       if (!product || !Number.isInteger(product.apiId) || !Number.isFinite(product.price)) {
         unmatched.push(line.id);
         continue;
       }
+
       items.push({ productId: product.apiId, quantity: line.qty });
       totalPence += Math.round(product.price * 100) * line.qty;
     }
+
     return { items, totalPence, unmatched };
   }
 
@@ -36,10 +40,13 @@
   function describeResult(status, body) {
     if (status === 201) {
       const id = body && body.id ? ` #${body.id}` : '';
+
       const total =
         body && Number.isFinite(body.totalPence) ? ` for ${money(body.totalPence)}` : '';
+
       return `Demo order${id} placed${total}. No payment was taken.`;
     }
+
     if (status === 409)
       return 'Sorry, one of those pieces has just sold out. Your bag is unchanged.';
     if (status === 422)
@@ -56,12 +63,15 @@
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ items }),
       });
+
       let body = null;
+
       try {
         body = await res.json();
       } catch {
         body = null;
       }
+
       return {
         ok: res.status === 201,
         status: res.status,
@@ -102,20 +112,24 @@
     if (!Array.isArray(prods)) return;
     const lines = readBagLines();
     const { items, totalPence } = priceLines(lines, prods);
-    if (items.length === 0) return; // the API matched nothing: keep the site's own footer
+    // the API matched nothing: keep the site's own footer
+    if (items.length === 0) return;
 
     for (const line of lines) {
       const product = prods.find((p) => p.id === line.id);
       const cell = line.el.querySelector('.bx-p');
+
       if (cell && product && Number.isFinite(product.price)) {
         cell.textContent = money(Math.round(product.price * 100) * line.qty);
       }
     }
+
     const subtotal = footer.querySelector('.bx-sub b');
     if (subtotal) subtotal.textContent = money(totalPence);
     button.disabled = false;
     button.textContent = 'Place demo order';
     button.setAttribute('data-demoorder', '');
+
     button.insertAdjacentHTML(
       'afterend',
       '<div class="bx-note">Demo order: no payment is taken and nothing is shipped.</div>',
@@ -124,9 +138,11 @@
 
   // The bag footer is rebuilt on every change, so enhance it again each time, once per frame.
   let scheduled = false;
+
   new MutationObserver(() => {
     if (scheduled) return;
     scheduled = true;
+
     window.requestAnimationFrame(() => {
       scheduled = false;
       enhanceBag();
@@ -152,6 +168,7 @@
     button.textContent = 'Placing order\u2026';
     const result = await submitOrder(items, window.fetch.bind(window));
     toast(result.message);
+
     if (result.ok) {
       clearBag();
     } else {

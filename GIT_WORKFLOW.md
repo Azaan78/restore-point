@@ -45,7 +45,8 @@ pull requests. Branches are kept after merging so the history can be inspected.
 | `feat/web-checkout`              | -                             | Demo checkout from the bag (issue #69)                                         | Merged, [PR #74](https://github.com/newcastleuniversity-computing/csc3131-actions-c4029726/pull/74) |
 | `ci/pr-title-labeler`            | -                             | Title check, labels and release notes (issue #70)                              | Merged, [PR #75](https://github.com/newcastleuniversity-computing/csc3131-actions-c4029726/pull/75) |
 | `ci/lint-zero-warnings`          | -                             | Lint fails on any warning (issue #71)                                          | Merged, [PR #76](https://github.com/newcastleuniversity-computing/csc3131-actions-c4029726/pull/76) |
-| `docs/live-storefront-release`   | -                             | Docs for the live storefront, checkout and tooling (issue #78)                 | Open pull request                                                                                   |
+| `docs/live-storefront-release`   | -                             | Docs for the live storefront, checkout and tooling (issue #78)                 | Merged, [PR #79](https://github.com/newcastleuniversity-computing/csc3131-actions-c4029726/pull/79) |
+| `style/code-comments`            | -                             | Code comments and spacing between sections (issue #80)                         | Open pull request                                                                                   |
 
 ## Merged branches
 

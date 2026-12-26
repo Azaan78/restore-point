@@ -1,9 +1,12 @@
+# Test the API, then build the container image and publish it to GitHub Container Registry
 name: 01 - Build and publish container
 
+# Run by hand, or called by the deploy-on-merge workflow
 on:
   workflow_dispatch:
   workflow_call:
 
+# Least privilege: read the code and push packages only
 permissions:
   contents: read
   packages: write
@@ -17,6 +20,8 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
+
+      # Tests must pass before anything is built
 
       - name: Set up Node.js
         uses: actions/setup-node@v7
@@ -33,6 +38,8 @@ jobs:
 
       - name: Derive lowercase image name
         id: image
+
+        # Registry names must be lowercase
         shell: bash
         run: echo "name=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
 
@@ -45,6 +52,8 @@ jobs:
 
       - name: Build and publish image
         uses: docker/build-push-action@v6
+
+        # Tag with both latest and the commit SHA so any version can be redeployed
         with:
           context: .
           file: ./api/Dockerfile

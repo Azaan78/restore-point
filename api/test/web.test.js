@@ -17,10 +17,12 @@ function makeWebDir() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rp-web-'));
   for (const folder of ['a', 'audio', 'm', 'css', 'js']) fs.mkdirSync(path.join(dir, folder));
   const filler = 'x'.repeat(4000);
+
   fs.writeFileSync(
     path.join(dir, 'index.html'),
     `<!doctype html><title>Restore Point</title>${filler}`,
   );
+
   fs.writeFileSync(path.join(dir, 'css', 'site.css'), `body{color:red}/*${filler}*/`);
   fs.writeFileSync(path.join(dir, 'js', 'app.js'), `window.x=1;/*${filler}*/`);
   fs.writeFileSync(path.join(dir, 'a', 'abc123.png'), 'png');
@@ -42,10 +44,12 @@ describe('storefront served by the API', () => {
   let dir;
   let server;
   let base;
+
   before(async () => {
     dir = makeWebDir();
     ({ server, base } = await start(dir));
   });
+
   after(() => {
     server.close();
     fs.rmSync(dir, { recursive: true, force: true });
@@ -113,6 +117,7 @@ describe('storefront served by the API', () => {
 
 test('without a web folder the root is the JSON 404 it always was', async () => {
   const { server, base } = await start(undefined);
+
   try {
     const res = await fetch(`${base}/`);
     assert.equal(res.status, 404);

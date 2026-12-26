@@ -1,5 +1,7 @@
+# Point the App Service at a published image and restart it
 name: 03 - Deploy published container
 
+# Choose an image tag by hand (also how to roll back), or be called after a build
 on:
   workflow_dispatch:
     inputs:
@@ -25,6 +27,7 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
+      # Sign in using the repository variables and secret
       - name: Sign in to Azure
         uses: azure/login@v2
         with:
@@ -42,6 +45,8 @@ jobs:
         run: echo "name=ghcr.io/${GITHUB_REPOSITORY,,}:${{ inputs.image_tag }}" >> "$GITHUB_OUTPUT"
 
       - name: Configure App Service to use the published image
+
+        # Switch the image, then restart so it takes effect
         uses: azure/cli@v2
         with:
           inlineScript: |

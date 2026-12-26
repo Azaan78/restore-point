@@ -25,8 +25,11 @@ function createApp({
 }) {
   const app = express();
   app.disable('x-powered-by');
-  app.set('trust proxy', 1); // one proxy (nginx) in front, so req.ip is the real client
-  app.use(requestLogger(logger)); // first, so even requests rejected by later middleware are logged
+  // one proxy (nginx) in front, so req.ip is the real client
+  app.set('trust proxy', 1);
+  // first, so even requests rejected by later middleware are logged
+  app.use(requestLogger(logger));
+
   app.use(
     helmet({
       // The defaults, plus what the storefront needs: it draws its scene on a canvas
@@ -40,6 +43,7 @@ function createApp({
       },
     }),
   );
+
   app.use(express.json({ limit: '10kb' }));
 
   const metrics = createMetrics();
@@ -102,9 +106,11 @@ function createApp({
   app.get('/api/products/:id', async (req, res, next) => {
     try {
       const id = Number.parseInt(req.params.id, 10);
+
       if (!Number.isInteger(id) || id < 1) {
         return res.status(400).json({ error: 'id must be a positive integer' });
       }
+
       const product = await repo.getProduct(id);
       if (!product) return res.status(404).json({ error: 'product not found' });
       return res.json(product);
@@ -116,9 +122,11 @@ function createApp({
   app.post('/api/orders', async (req, res, next) => {
     try {
       const { items } = req.body || {};
+
       if (!Array.isArray(items) || items.length === 0) {
         return res.status(400).json({ error: 'items must be a non-empty array' });
       }
+
       const valid = items.every(
         (i) =>
           Number.isInteger(i.productId) &&
@@ -127,11 +135,13 @@ function createApp({
           i.quantity > 0 &&
           i.quantity <= 10,
       );
+
       if (!valid) {
         return res
           .status(400)
           .json({ error: 'each item needs a productId and a quantity from 1 to 10' });
       }
+
       const order = await repo.createOrder(items);
       if (!order) return res.status(422).json({ error: 'unknown product in order' });
       return res.status(201).json(order);
@@ -139,6 +149,7 @@ function createApp({
       if (err instanceof StockError) {
         return res.status(409).json({ error: 'not enough stock', productId: err.productId });
       }
+
       return next(err);
     }
   });
@@ -146,9 +157,11 @@ function createApp({
   app.get('/api/orders/:id', async (req, res, next) => {
     try {
       const id = Number.parseInt(req.params.id, 10);
+
       if (!Number.isInteger(id) || id < 1) {
         return res.status(400).json({ error: 'id must be a positive integer' });
       }
+
       const order = await repo.getOrder(id);
       if (!order) return res.status(404).json({ error: 'order not found' });
       return res.json(order);
@@ -161,9 +174,11 @@ function createApp({
   app.post('/api/orders/:id/cancel', async (req, res, next) => {
     try {
       const id = Number.parseInt(req.params.id, 10);
+
       if (!Number.isInteger(id) || id < 1) {
         return res.status(400).json({ error: 'id must be a positive integer' });
       }
+
       const order = await repo.cancelOrder(id);
       if (!order) return res.status(404).json({ error: 'order not found' });
       return res.json(order);
@@ -171,6 +186,7 @@ function createApp({
       if (err instanceof OrderStateError) {
         return res.status(409).json({ error: err.message, status: err.status });
       }
+
       return next(err);
     }
   });
@@ -181,13 +197,17 @@ function createApp({
   app.patch('/api/admin/products/:id/stock', async (req, res, next) => {
     try {
       const id = Number.parseInt(req.params.id, 10);
+
       if (!Number.isInteger(id) || id < 1) {
         return res.status(400).json({ error: 'id must be a positive integer' });
       }
+
       const { stock } = req.body || {};
+
       if (!Number.isInteger(stock) || stock < 0 || stock > 100000) {
         return res.status(400).json({ error: 'stock must be a whole number from 0 to 100000' });
       }
+
       const product = await repo.setStock(id, stock);
       if (!product) return res.status(404).json({ error: 'product not found' });
       return res.json(product);

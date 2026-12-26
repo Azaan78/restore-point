@@ -6,6 +6,9 @@
 //
 // Products 8 to 40 are the placeholder catalogue from the Y2K site, matched by SKU. They must stay
 // identical to db/migrations/005_product_sku.sql; the data store contract test checks this.
+// The five worlds that products belong to
+// The five worlds that products belong to
+// The five worlds that products belong to
 const worlds = [
   { id: 1, slug: 'aero', name: 'Aero Glass' },
   { id: 2, slug: 'neon', name: 'Neon Arcade' },
@@ -14,6 +17,9 @@ const worlds = [
   { id: 5, slug: 'archive', name: 'Archive Room' },
 ];
 
+// Every product: id, world, SKU, name, price in pence and stock
+// Every product: id, world, SKU, name, price in pence and stock
+// Every product: id, world, SKU, name, price in pence and stock
 const products = [
   { id: 1, worldId: 1, sku: null, name: 'Chrome Baby Tee', pricePence: 2400, stock: 20 },
   { id: 2, worldId: 1, sku: null, name: 'Bubble Zip Hoodie', pricePence: 5500, stock: 20 },

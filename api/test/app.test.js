@@ -6,16 +6,19 @@ const { createApp } = require('../src/app');
 const { createLogger } = require('../src/logger');
 const { createMemoryRepo } = require('../src/repo/memory');
 
-const silent = createLogger(() => {}); // keep the test output free of request log lines
+// keep the test output free of request log lines
+const silent = createLogger(() => {});
 
 let server;
 let base;
 
 before(async () => {
   const app = createApp({ repo: createMemoryRepo(), instanceId: 'test', logger: silent });
+
   await new Promise((resolve) => {
     server = app.listen(0, resolve);
   });
+
   base = `http://127.0.0.1:${server.address().port}`;
 });
 
@@ -56,6 +59,7 @@ test('products carry a SKU so the site can match them to its own catalogue', asy
   const original = await (await fetch(`${base}/api/products/1`)).json();
   assert.equal(original.sku, null);
 });
+
 test('GET /api/products/:id returns one product, 404 if missing, 400 if invalid', async () => {
   assert.equal((await fetch(`${base}/api/products/1`)).status, 200);
   assert.equal((await fetch(`${base}/api/products/9999`)).status, 404);
@@ -69,6 +73,7 @@ test('POST /api/orders totals the basket in pence', async () => {
       { productId: 4, quantity: 1 },
     ],
   });
+
   assert.equal(res.status, 201);
   assert.equal((await res.json()).totalPence, 2400 * 2 + 1800);
 });
@@ -80,6 +85,7 @@ test('POST /api/orders accepts the same product on two lines', async () => {
       { productId: 1, quantity: 2 },
     ],
   });
+
   assert.equal(res.status, 201);
   const order = await res.json();
   assert.deepEqual(order.items, [{ productId: 1, quantity: 3 }]);
@@ -88,10 +94,12 @@ test('POST /api/orders accepts the same product on two lines', async () => {
 
 test('POST /api/orders rejects bad input', async () => {
   assert.equal((await post('/api/orders', {})).status, 400);
+
   assert.equal(
     (await post('/api/orders', { items: [{ productId: 1, quantity: 99 }] })).status,
     400,
   );
+
   assert.equal(
     (await post('/api/orders', { items: [{ productId: 9999, quantity: 1 }] })).status,
     422,
@@ -119,9 +127,11 @@ test('security headers are set and the framework is not advertised', async () =>
 
 test('the API rate limiter returns 429 once the limit is passed', async () => {
   const limited = createApp({ repo: createMemoryRepo(), rateLimitPerMinute: 3, logger: silent });
+
   const srv = await new Promise((resolve) => {
     const s = limited.listen(0, () => resolve(s));
   });
+
   try {
     const url = `http://127.0.0.1:${srv.address().port}/api/products`;
     const codes = [];
