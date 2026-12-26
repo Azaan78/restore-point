@@ -28,6 +28,11 @@ module.exports = [
     },
   },
   {
+    // The API tests build their file paths inside a temporary folder they create themselves.
+    files: ['api/test/**/*.js'],
+    rules: { 'security/detect-non-literal-fs-filename': 'off' },
+  },
+  {
     // Unit tests for the web scripts run in Node and load the browser scripts as text.
     files: ['web/test/**/*.js'],
     languageOptions: {

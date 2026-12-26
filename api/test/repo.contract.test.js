@@ -7,7 +7,11 @@
 const { describe, test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const { Pool } = require('pg');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
 const { createMemoryRepo } = require('../src/repo/memory');
+const { createFileRepo } = require('../src/repo/file');
 const { createPostgresRepo } = require('../src/repo/postgres');
 const { worlds, products } = require('../src/seed-data');
 const { StockError, OrderStateError } = require('../src/errors');
@@ -19,7 +23,17 @@ async function resetStock() {
   await pool.end();
 }
 
-const implementations = [['memory', () => createMemoryRepo(), async () => {}]];
+const implementations = [
+  ['memory', () => createMemoryRepo(), async () => {}],
+  [
+    'file',
+    () =>
+      createFileRepo(
+        path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'rp-contract-')), 'store.json'),
+      ),
+    async () => {},
+  ],
+];
 if (process.env.DATABASE_URL) {
   implementations.push([
     'postgres',
